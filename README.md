@@ -98,6 +98,8 @@ JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-j
 
 本分支主要改进菜单栏交互、钥匙串存储、登录项管理、睡眠恢复与 Apple 芯片打包。项目由社区独立维护，与吉林大学及网络服务商无隶属关系。
 
+感谢吉林大学公共卫生学院，感谢我文哥和小闹钟的陪伴与支持。
+
 ## 构建与许可
 
 [Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [Qt 组件许可](./docs/Qt-notices.txt) · [上游 README](./docs/UPSTREAM-README.md)

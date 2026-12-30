@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(SystemConfiguration)
+import SystemConfiguration
+#endif
 import Combine
 
 // All model changes are delivered on the main queue. The worker retains
@@ -53,8 +56,23 @@ final class Connection: ObservableObject {
     @Published var since = Date()
     @Published var notice = ""
     @Published var adapters: [String] = []
+    private var interfaceKinds: [String: String] = [:]
     @Published var device = ""
-    @Published var manual = "" { didSet { prefs.set(manual, forKey: "manual") } }
+    @Published private(set) var detectedMAC = ""
+    @Published private(set) var manual = ""
+
+    var chosenMAC: String { manual.isEmpty ? detectedMAC : manual }
+
+    func chooseMAC(_ value: String) {
+        guard phase == .offline, value.isEmpty || normalizedMAC(value) != nil else { return }
+        let next = normalizedMAC(value) ?? ""
+        guard manual != next else { return }
+        manual = next
+        prefs.set(next, forKey: "manual")
+        // A changed adapter must be confirmed by a successful manual connection.
+        prefs.removeObject(forKey: "network")
+        notice = ""
+    }
     @Published var remember = false
     @Published var autoLogin = false {
         didSet {
@@ -109,6 +127,7 @@ final class Connection: ObservableObject {
 
     func refresh() {
         launch = launchState()
+        readInterfaceKinds()
         adapters = String(cString: campusAdapters()).split(separator: "\n").map(String.init)
         _ = route()
         updatePower()
@@ -116,6 +135,7 @@ final class Connection: ObservableObject {
 
     private func route() -> String {
         let value = String(cString: campusRoute())
+        detectedMAC = String(cString: campusMAC())
         device = value.components(separatedBy: "/").first ?? ""
         return value
     }
@@ -158,9 +178,8 @@ final class Connection: ObservableObject {
             fail("账号限 1–36 位，密码限 1–16 位，请使用半角英文、数字或符号。")
             return
         }
-        let candidate = manual.isEmpty ? String(cString: campusMAC()) : manual
-        guard let mac = normalizedMAC(candidate) else {
-            fail("未识别到网卡地址。请检查网络或在设置里填写 MAC 地址。")
+        guard let mac = normalizedMAC(chosenMAC) else {
+            fail("未识别到网卡地址，请点「网卡」选择或填写已登记的地址。")
             return
         }
         guard let job = Worker(account, password, mac, network, online: { [weak self] job, ip in
@@ -273,10 +292,33 @@ final class Connection: ObservableObject {
 
     private static let errors: [Int32: String] = [
         2: "校园网未响应。请确认已接入校内网络，并允许访问本地网络。",
-        3: "网卡地址校验失败，请检查设置。", 4: "服务器繁忙，请稍后再试。",
+        3: "请点「网卡」核对地址。有线用户可在「首次使用帮助」中变更绑定。", 4: "服务器繁忙，请稍后再试。",
         5: "账号或密码有误，请重新输入。", 6: "账号余额不足。", 7: "账号已被冻结。",
-        8: "当前 IP 不在允许范围内。", 9: "当前网卡未绑定。", 10: "在线设备数量已达上限。",
-        12: "IP 或网卡与绑定信息不符。", 13: "请将 IP 设置为自动获取。",
+        8: "当前 IP 不在允许范围内。", 9: "当前网卡未绑定。请从「首次使用帮助」进入学校自助平台核对。", 10: "在线设备数量已达上限。",
+        12: "IP 或网卡与绑定信息不符，请查看「首次使用帮助」。", 13: "请将 IP 设置为自动获取。",
         14: "连接超时，请检查校园网。", 17: "认证端口被占用，请先退出旧版客户端。"
     ]
+}
+
+extension Connection {
+    // BSD interface order varies, especially on Macs with USB Ethernet adapters.
+    private func readInterfaceKinds() {
+        interfaceKinds.removeAll()
+        #if canImport(SystemConfiguration)
+        if let list = SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] {
+            for item in list {
+                guard let name = SCNetworkInterfaceGetBSDName(item) as String? else { continue }
+                let kind = SCNetworkInterfaceGetInterfaceType(item) as String?
+                if kind == kSCNetworkInterfaceTypeIEEE80211 as String { interfaceKinds[name] = "Wi-Fi" }
+                if kind == kSCNetworkInterfaceTypeEthernet as String { interfaceKinds[name] = "以太网" }
+            }
+        }
+        #endif
+    }
+
+    func interfaceLabel(_ name: String) -> String {
+        guard !name.isEmpty else { return "等待网络" }
+        guard let kind = interfaceKinds[name] else { return name }
+        return kind + "（" + name + "）"
+    }
 }

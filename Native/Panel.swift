@@ -3,7 +3,7 @@ import AppKit
 
 private let accent = Color(red: 0.12, green: 0.40, blue: 0.88)
 
-private extension View {
+extension View {
     func card() -> some View {
         self.padding(.horizontal, 13)
             .background(Color(nsColor: .textBackgroundColor).opacity(0.74),
@@ -14,7 +14,15 @@ private extension View {
 
 struct Panel: View {
     @ObservedObject var model: Connection
-    @State private var settings = false
+    enum Page: String {
+        case home = "吉大校园网"
+        case settings = "偏好设置"
+        case about = "关于"
+        case adapter = "网卡地址"
+        case help = "首次使用帮助"
+    }
+    @State private var page = Page.home
+    @State private var previous = Page.home
     @State private var visible = false
     @State private var copied = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,61 +31,77 @@ struct Panel: View {
     var body: some View {
         VStack(spacing: 15) {
             HStack(spacing: 8) {
-                if settings {
-                    Button { flip() } label: { Image(systemName: "chevron.left").frame(width: 24, height: 24) }
+                if page != .home {
+                    Button { go(previous) } label: { Image(systemName: "chevron.left").frame(width: 24, height: 24) }
                         .help("返回").accessibilityLabel("返回")
                 } else {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 28, height: 28)
                 }
-                Text(settings ? "偏好设置" : "吉大校园网").font(.system(size: 15, weight: .semibold))
+                Text(page.rawValue).font(.system(size: 15, weight: .semibold))
                 Spacer()
-                if settings {
-                    Button("完成") { flip() }.foregroundStyle(.tint)
+                if page != .home {
+                    if page != .adapter {
+                        Button("完成") { go(.home) }.foregroundStyle(.tint)
+                    }
                 } else {
-                    Button { flip() } label: {
+                    Button { go(.settings) } label: {
                         Image(systemName: "gearshape").font(.system(size: 16))
                             .frame(width: 28, height: 28).contentShape(Rectangle())
                     }.accessibilityLabel("设置").help("设置").keyboardShortcut(",", modifiers: .command)
                 }
             }.buttonStyle(.plain).frame(height: 28)
-            if settings { preferences } else { home }
-            if !model.notice.isEmpty {
-                HStack(alignment: .top, spacing: 7) {
-                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-                    Text(model.notice).font(.callout).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Button { model.notice = "" } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.plain).accessibilityLabel("关闭提示")
-                }.padding(10).background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+            switch page {
+            case .home: home
+            case .settings: preferences
+            case .about: AboutPanel()
+            case .adapter: AdapterPanel(model: model) { go(previous) }
+            case .help: HelpPanel()
             }
-            Divider()
-            HStack {
-                if settings {
-                    Text("JLU Campus  ·  2.0 预览版").font(.caption).foregroundStyle(.secondary)
-                } else {
-                    Toggle("保持在线", isOn: $model.keep).toggleStyle(.switch).controlSize(.small)
-                    if model.keep && model.plugged && !model.ac {
-                        Text("等待接电").font(.caption).foregroundStyle(.secondary)
-                    }
+            if page == .home || page == .settings {
+                if !model.notice.isEmpty {
+                    HStack(alignment: .top, spacing: 7) {
+                        Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+                        Text(model.notice).font(.callout).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button { model.notice = "" } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.plain).accessibilityLabel("关闭提示")
+                    }.padding(10).background(.orange.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
                 }
-                Spacer()
-                Button { NSApp.terminate(nil) } label: {
-                    Label("退出", systemImage: "power").foregroundStyle(.secondary)
-                }.buttonStyle(.plain).help("退出吉大校园网  ⌘Q")
-            }.frame(height: 22)
+                Divider()
+                HStack {
+                    if page == .settings {
+                        Button { go(.about) } label: {
+                            Label("关于", systemImage: "info.circle").foregroundStyle(.tint)
+                        }.buttonStyle(.plain)
+                    } else {
+                        Toggle("保持在线", isOn: $model.keep).toggleStyle(.switch).controlSize(.small)
+                        if model.keep && model.plugged && !model.ac {
+                            Text("等待接电").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    Button { NSApp.terminate(nil) } label: {
+                        Label("退出", systemImage: "power").foregroundStyle(.secondary)
+                    }.buttonStyle(.plain).help("退出吉大校园网  ⌘Q")
+                }.frame(height: 22)
+            }
         }
         .tint(scheme == .dark ? .blue : accent)
         .padding(18).frame(width: 360).fixedSize(horizontal: false, vertical: true)
         .onReceive(NotificationCenter.default.publisher(for: NSPopover.didCloseNotification)) { _ in
             visible = false
-            settings = false
+            page = .home
+            previous = .home
         }
     }
 
-    private func flip() {
+    private func go(_ target: Page) {
         visible = false
         model.refresh()
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { settings.toggle() }
+        if target == .adapter || target == .about || target == .help {
+            previous = page
+        } else { previous = .home }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { page = target }
     }
 
     @ViewBuilder private var home: some View {
@@ -115,6 +139,8 @@ struct Panel: View {
                     }.buttonStyle(.plain).foregroundStyle(.secondary)
                     .accessibilityLabel(visible ? "隐藏密码" : "显示密码")
                 }.frame(height: 44)
+                Divider()
+                adapterRow
             }.textFieldStyle(.plain).font(.system(size: 14)).card()
                 .onSubmit { visible = false; model.connect() }
                 .disabled(model.phase != .offline)
@@ -140,6 +166,12 @@ struct Panel: View {
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(model.phase == .stopping)
+        if model.phase == .offline {
+            Button { go(.help) } label: {
+                Label("首次使用帮助", systemImage: "questionmark.circle")
+                    .font(.callout).foregroundStyle(.tint)
+            }.buttonStyle(.plain)
+        }
     }
 
     private var action: String {
@@ -191,23 +223,20 @@ struct Panel: View {
             Divider()
             option("eye.slash", "启动时不展开面板", $model.quiet)
         }.card()
-        VStack(alignment: .leading, spacing: 5) {
-            Text("网卡地址").font(.caption).foregroundStyle(.secondary)
-            HStack {
-                TextField("自动选择  ·  " + (model.device.isEmpty ? "等待网络" : model.device), text: $model.manual)
-                    .textFieldStyle(.plain).font(.system(.body, design: .monospaced))
-                if !model.adapters.isEmpty {
-                    Menu {
-                        ForEach(model.adapters, id: \.self) { entry in
-                            Button(entry) { model.manual = String(entry.suffix(17)) }
-                        }
-                    } label: { Image(systemName: "chevron.down.circle") }
-                    .menuStyle(.borderlessButton).fixedSize().help("选择登记网卡")
-                }
-                if !model.manual.isEmpty {
-                    Button("恢复自动") { model.manual = "" }.buttonStyle(.borderless)
-                }
-            }.frame(height: 35).card().disabled(model.phase != .offline)
-        }
+        adapterRow.card().disabled(model.phase != .offline)
+    }
+
+    private var adapterRow: some View {
+        Button { go(.adapter) } label: {
+            HStack(spacing: 9) {
+                symbol("network")
+                Text("网卡")
+                Spacer()
+                Text(model.manual.isEmpty ? "自动选择 · " + model.interfaceLabel(model.device)
+                     : "手动选择 · " + String(model.manual.suffix(5)))
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }.frame(height: 39).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityHint("查看或更改登录使用的网卡地址")
     }
 }

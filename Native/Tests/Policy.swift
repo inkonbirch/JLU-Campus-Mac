@@ -19,6 +19,9 @@ struct PolicyTests {
         precondition(normalizedMAC("02-ab-cd-01-23-ef") == "02:AB:CD:01:23:EF")
         precondition(normalizedMAC("00:00:00:00:00:00") == nil)
         precondition(normalizedMAC("invalid") == nil)
+        precondition(Adapter("en8 02:00:00:00:00:88")?.name == "en8")
+        precondition(Adapter("en8 02:00:00:00:00:88")?.address == "02:00:00:00:00:88")
+        precondition(Adapter("en0 bad") == nil)
         print("PASS · route gate, timeout, attempt cap, rejection and MAC parsing")
     }
 }

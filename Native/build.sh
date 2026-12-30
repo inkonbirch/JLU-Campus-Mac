@@ -16,17 +16,17 @@ done
 xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -target "$target" \
     -module-name JLUCampus -import-objc-header Native/Bridge.h -O -whole-module-optimization \
     Native/*.swift "$tmp"/*.o -lc++ -framework IOKit -framework ServiceManagement \
-    -framework Security -framework AppKit -framework SwiftUI -o "$app/Contents/MacOS/JLUCampus"
+    -framework SystemConfiguration -framework Security -framework AppKit -framework SwiftUI -o "$app/Contents/MacOS/JLUCampus"
 cp Native/Info.plist "$app/Contents/"
-cp Campus.icns LICENSE AGPL-3.txt NOTICE.md "$resources/"
+cp Native/Dingxin.jpg Campus.icns LICENSE AGPL-3.txt NOTICE.md "$resources/"
 cp Native/README.md "$resources/Native.md"
-zip -q "$resources/Source.zip" Native/*.{swift,h,sh,plist,md} Native/Core/*.{cpp,h} \
+zip -q "$resources/Source.zip" Native/*.{swift,h,sh,plist,md,jpg} Native/Core/*.{cpp,h} \
     Native/Tests/*.{swift,cpp} Campus.icns LICENSE AGPL-3.txt NOTICE.md DogcomSocket.h \
     MacPower.{hpp,mm} encrypt/{md4,md5,sha1}.{cpp,h}
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 ln -s /Applications "$tmp/disk/Applications"
-out="build/JLU-Campus-2.0.0-preview-arm64.dmg"
+out="build/JLU-Campus-2.0.0-arm64.dmg"
 hdiutil create -ov -format UDZO -volname "JLU Campus 2" -srcfolder "$tmp/disk" "$out"
 hdiutil verify "$out"
 echo "$out"

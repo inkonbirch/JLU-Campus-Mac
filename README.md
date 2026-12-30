@@ -1,113 +1,79 @@
 <p align="center">
-  <img src="./Campus.png" width="112" height="112" alt="JLU Campus 蓝色校园图标">
+  <img src="./Campus.png" width="104" alt="JLU Campus 蓝色校园图标">
 </p>
 
 <h1 align="center">JLU Campus</h1>
 
 <p align="center">
-  <strong>菜单栏里一键连接，睡醒后自动重连。</strong><br>
-  吉林大学非官方 DrCOM 客户端，专为 Apple 芯片 Mac 构建。
+  <strong>在菜单栏连上吉大校园网，合上电脑再打开，自动接着用。</strong><br>
+  为 Apple 芯片 Mac 开发的非官方 DrCOM 客户端。
 </p>
 
 <p align="center">
-  <kbd>macOS 12+</kbd> &nbsp; <kbd>Apple Silicon · arm64</kbd> &nbsp; <kbd>v1.2.0 正式版</kbd>
+  <kbd>v2.0.0</kbd>　<kbd>macOS 13+</kbd>　<kbd>Apple Silicon</kbd>　<kbd>SwiftUI</kbd>
 </p>
 
 <p align="center">
-  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases/download/v1.2.0/JLU-Campus-1.2.0-arm64.dmg"><strong>下载 v1.2.0 · Apple Silicon</strong></a> &nbsp; · &nbsp;
-  <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
-  <a href="#常见问题">常见问题</a> &nbsp; · &nbsp;
-  <a href="./CHANGELOG.md">更新日志</a>
+  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases/download/v2.0.0/JLU-Campus-2.0.0-arm64.dmg"><strong>下载 Mac 安装包 · 3.7 MB</strong></a>　·　<a href="#快速开始">快速开始</a>　·　<a href="./CHANGELOG.md">更新日志</a>　·　<a href="./Native/README.md">构建指南</a>
 </p>
 
 <p align="center">
-  <a href="./images/v1.2-login.png"><img src="./images/v1.2-login.png" width="322" alt="登录窗口，显示账号、密码、网卡和启动设置"></a>
-  &nbsp;
-  <a href="./images/v1.2-online.png"><img src="./images/v1.2-online.png" width="303" alt="已连接校园网，已开启保持在线和仅接电源时"></a>
+  <a href="./images/v2-panels.jpg"><img src="./images/v2-panels.jpg" width="960" alt="从左至右为登录面板、在线状态与偏好设置。蓝绿色状态卡片上绘有吉林大学鼎新图书馆。"></a><br>
+  <sub>登录　·　已连接　·　偏好设置<br>v2.0.0 界面演示截图，使用示例数据。实际字体和控件随 macOS 版本略有不同。</sub>
 </p>
 
-<p align="center">
-  <strong>登录校园网　·　连接成功</strong><br>
-  <sub>v1.2.0 测试环境截图 · 使用示例数据，控件外观与 macOS 略有不同。点击图片可放大。</sub>
-</p>
-
----
-
-## 为什么做这个版本
+## 一次改版，从每天都要点的那个图标开始
 
 最初的理由很简单，我觉得学校版客户端有点丑。登录窗口每天只看几秒，菜单栏里那个彩色图标却要看一整天。更麻烦的是，午休合上电脑，回来打开 Mac，时常得先重新登录校园网。
 
-于是我在开源客户端的 Mac 分支上，重点改了两件事。
-
-### 让它更像一款 Mac 应用
-
-我重新排了登录窗口，把账号、网卡和常用开关分组，换上以校园建筑和网络信号为元素的蓝色应用图标。菜单栏则只留一枚单色小门廊，随系统背景切换深浅，靠形状区分连接状态。
+到了 2.0，我用 SwiftUI 和 AppKit 重写了界面。点开菜单栏的小门廊，登录、看在线时长、复制 IP 和断开连接都在同一处。状态卡片上画的是吉大的鼎新图书馆。菜单栏图标也保留了第一版屋顶上的小圆点，深浅色背景下都能看清。
 
 <p align="center">
-  <img src="./images/menu-bar.png" width="297" alt="菜单栏图标的浅色与深色效果，从左到右为已连接、连接中、未连接"><br>
-  <sub>从左到右依次为已连接、连接中、未连接</sub>
+  <img src="./images/menu-bar.png" width="248" alt="浅色与深色菜单栏上的三种状态，屋顶中央有镂空圆点"><br>
+  <sub>已连接　·　连接中　·　未连接</sub>
 </p>
 
-平时不占 Dock。点一下门廊就能连接、断开或复制本机 IP，不必反复打开登录窗口。
-
-### 打开电脑，少一次手动登录
-
-睡眠前已经在线，唤醒后应用会先等网络恢复，再检查网卡和 IPv4 网段。与上次匹配时，最多尝试重连三次。**如果是你主动断开的，应用会保持离线。**
-
-如果只想在锁屏下载时保持连接，可以打开「保持在线」。它允许屏幕熄灭，同时阻止 Mac 因闲置而睡眠。合盖或主动睡眠仍可能断网，此时由唤醒重连来恢复会话。
-
-<details>
-<summary>查看唤醒后「等待校园网」的界面</summary>
-
-<p align="center">
-  <a href="./images/v1.2-waking.png"><img src="./images/v1.2-waking.png" width="332" alt="唤醒后等待校园网恢复，窗口下方显示取消重连按钮"></a><br>
-  <sub>测试环境截图 · 等待期间，点「取消重连」即可停止本次尝试。</sub>
-</p>
-
-</details>
-
-## 按使用习惯设置
-
-| 日常场景 | 怎么设置 |
-| --- | --- |
-| 登录 Mac 后就想上网 | 打开「登录 Mac 时启动」和「自动登录校园网」，并将密码存入钥匙串。两项自动化可以分开使用。 |
-| 午休后打开电脑 | 「唤醒自动重连」默认开启。睡前已连接时，应用会在原网卡和网段上尝试恢复，最多三次。 |
-| 锁屏后还要继续下载 | 打开「保持在线」，阻止 Mac 因闲置而睡眠。用电池时想省电，可勾选「仅接电源时」。 |
+新版沿用了原有的 C++ 认证核心，去掉了 Qt 运行库。安装包从 1.2 版的约 16 MB 缩小到约 3.7 MB，无需 Rosetta。
 
 ## 快速开始
 
-1. 在 [Releases](https://github.com/shawnmark325/JLU-Campus-Mac/releases) 的 **Assets** 中下载以 `arm64.dmg` 结尾的安装包。当前版本仅支持 Apple 芯片 Mac，无需 Rosetta。
-2. 退出其他 DrCOM 客户端，打开磁盘映像，将 **JLU Campus** 拖到「应用程序」，再从那里启动。
-3. 连上校园网络，选择登记的网卡，输入账号和密码，点 **连接校园网**。初次使用或从旧版升级后，请先手动成功连接一次。
-4. 此后点击菜单栏图标即可管理连接。要重新显示 Dock 图标，在 **启动与显示** 中取消勾选「仅在菜单栏运行」。
+1. 退出旧版和其他校园网认证客户端。打开 [v2.0.0 安装包](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0)，将 **JLU Campus 2** 拖入「应用程序」并从那里打开。
+2. 接入校园网，按系统提示允许访问本地网络。点菜单栏的门廊，输入吉大邮箱用户名（不含 @ 及后缀）和密码，点「连接校园网」。
+3. 默认自动识别网卡。如需核对地址，在未连接时点「网卡」。新用户可点「首次使用帮助」，查看开户、变更 MAC 和报修入口。
 
-> [!NOTE]
-> v1.2.0 使用本地临时签名，未经 Apple 公证，macOS 可能提示无法验证开发者。请先核对来源和版本页的 SHA-256。本版本已由维护者完成 Mac 真机测试。
+**从 1.2 升级**　新版使用独立的设置和钥匙串条目，首次需要重新登录。建议先关闭旧版的登录自启。仍在使用 macOS 12 的 Apple 芯片用户可以下载 [v1.2.0](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v1.2.0)。
+
+**安装提示**　应用使用本地临时签名，未经 Apple 公证。macOS 可能提示无法验证开发者，请先核对下载来源和 [发布页中的 SHA-256](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0)。
+
+## 按使用习惯设置
+
+| 想做什么 | 在哪里设置 |
+| --- | --- |
+| 合盖后再打开，恢复之前的连接 | 「偏好设置 → 唤醒后自动重连」默认开启。仅恢复睡前在线的会话，网卡与 IPv4 网段匹配后最多尝试三次。主动断开后不会自动重连。 |
+| 锁屏后继续联网 | 打开「保持在线」可阻止空闲睡眠。默认仅接通电源时生效，合盖和手动睡眠仍可能断网。 |
+| 登录 Mac 后自动联网 | 勾选「记住密码」和「启动时自动连接」，手动成功登录一次，再开启「登录 Mac 时启动」。 |
+| 让它安静地待在菜单栏 | 开启「只在菜单栏显示」和「启动时不展开面板」。点齿轮，再点左下角的「关于」可查看版本。 |
 
 ## 常见问题
 
 <details>
-<summary><strong>打开了自启动，为什么没有自动联网？</strong></summary>
+<summary>换了电脑或 USB 网卡，为什么有线网络连不上？</summary>
 
-「登录 Mac 时启动」只负责打开应用。还需勾选「自动登录校园网」和「存入钥匙串」。macOS 13 起可在应用里申请注册登录项。若系统要求批准或注册失败，请在系统的「登录项」中检查或手动添加。
-
-应用启动时会等待约一分钟，检查网卡和 IPv4 网段是否与上次连接成功时一致。如果换了宿舍、网卡或网络，请在确认网络可信后手动连接。网段匹配本身无法验证网络身份。
+有线网络需要核对学校登记的网卡地址和分配的 IP 参数。客户端可以读取、复制或选择本机网卡地址，无法替你更改学校的绑定记录。请前往[校园网自助服务平台](https://ip.jlu.edu.cn/pay/)核对，或参考[校方说明](https://nic.jlu.edu.cn/info/1018/1785.htm)。
 
 </details>
 
 <details>
-<summary><strong>锁屏、合盖和睡眠有什么区别？</strong></summary>
+<summary>唤醒后一直显示「等待网络」怎么办？</summary>
 
-「保持在线」默认关闭。开启后，连接期间仍允许锁屏和熄屏，但会阻止因闲置而进入系统睡眠。合盖、主动睡眠或网络变化仍可能导致断线。手动断开连接后，唤醒时不会主动重连。
+先确认已连回原来的校园网。应用会等待约两分钟，网卡或网段发生变化时，请确认网络可信后手动连接。网段一致不能证明网络身份，建议只在可信环境开启自动连接。
 
 </details>
 
 <details>
-<summary><strong>账号和密码保存在哪里？</strong></summary>
+<summary>账号和密码保存在哪里？</summary>
 
-勾选「存入钥匙串」后，密码保存在本机 macOS 钥匙串中。升级后系统可能再次请求授权。本地偏好设置可能包含账号、网卡地址和上次连接的网段。分享截图前，请遮挡账号、IP 和 MAC 地址。
-
-当前版本支持最长 36 个 ASCII 字符的账号和 16 个 ASCII 字符的密码。
+只有勾选「记住密码」并成功手动登录后，应用才会将凭据保存到这台 Mac 的钥匙串。手动指定的网卡地址和上次连接的网段会保存在本地偏好设置中。分享截图前请遮挡账号、IP 和 MAC 地址。
 
 </details>
 
@@ -121,9 +87,11 @@ JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-j
 
 ## 构建与许可
 
-[Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [Qt 组件许可](./docs/Qt-notices.txt) · [上游 README](./docs/UPSTREAM-README.md)
+2.0 的界面和构建脚本位于 [Native](./Native)。在安装了 Xcode 命令行工具的 Mac 上运行 `bash Native/test.sh` 和 `bash Native/build.sh`。安装包内也附有对应的 `Contents/Resources/Source.zip`。
 
-上游 [LICENSE](./LICENSE) 为 GPLv3，原 README 标注 AGPLv3，dogcom 当前采用 [AGPLv3](./AGPL-3.txt)。本仓库保留原始声明，相关代码的许可范围仍待确认。再次分发前，请核对所用版本及 Qt 等依赖的授权条件。
+[Swift 版构建与来源](./Native/README.md) · [上游声明](./NOTICE.md) · [LICENSE](./LICENSE) · [AGPL-3.txt](./AGPL-3.txt) · [旧版 Qt 构建说明](./BUILD-MAC.txt)
+
+保留原项目的许可与作者声明。上游仓库附有 GPLv3 正文，原 README 标注 AGPLv3，具体适用范围请核对相应历史版本。Qt 依赖说明仅适用于旧版。
 
 ---
 

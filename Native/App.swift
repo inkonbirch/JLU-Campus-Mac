@@ -54,39 +54,50 @@ final class CampusApp: NSObject, NSApplicationDelegate {
     }
 
     private func drawStatus(_ phase: Phase) {
-        let image = NSImage(size: NSSize(width: 20, height: 20), flipped: true) { _ in
-            NSColor.black.set()
-            let roof = NSBezierPath()
-            roof.move(to: NSPoint(x: 2, y: 7))
-            roof.line(to: NSPoint(x: 10, y: 3))
-            roof.line(to: NSPoint(x: 18, y: 7))
-            roof.close()
-            roof.lineJoinStyle = .round
-            roof.lineWidth = 1.6
-            roof.stroke()
-            roof.fill()
-            func bar(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) {
-                NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: h),
-                             xRadius: 1, yRadius: 1).fill()
+        // The 22 pt portico matches the v1.2 template in TrayMark.hpp.
+        // Cut out the attic window so the menu bar itself shows through.
+        let image = NSImage(size: NSSize(width: 22, height: 22), flipped: true) { _ in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            ctx.saveGState()
+            defer { ctx.restoreGState() }
+            ctx.setFillColor(NSColor.black.cgColor)
+            ctx.beginPath()
+            ctx.move(to: CGPoint(x: 2.4, y: 7.15))
+            ctx.addLine(to: CGPoint(x: 10.25, y: 3.12))
+            ctx.addQuadCurve(to: CGPoint(x: 11.75, y: 3.12), control: CGPoint(x: 11, y: 2.73))
+            ctx.addLine(to: CGPoint(x: 19.6, y: 7.15))
+            ctx.addCurve(to: CGPoint(x: 19.15, y: 8.95),
+                         control1: CGPoint(x: 20.56, y: 7.67), control2: CGPoint(x: 20.2, y: 8.95))
+            ctx.addLine(to: CGPoint(x: 2.85, y: 8.95))
+            ctx.addCurve(to: CGPoint(x: 2.4, y: 7.15),
+                         control1: CGPoint(x: 1.8, y: 8.95), control2: CGPoint(x: 1.44, y: 7.67))
+            ctx.closePath()
+            ctx.addEllipse(in: CGRect(x: 9.94, y: 5.29, width: 2.12, height: 2.12))
+            ctx.fillPath(using: .evenOdd)
+            func bar(_ frame: CGRect, radius: CGFloat) {
+                ctx.addPath(CGPath(roundedRect: frame, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                ctx.fillPath()
             }
             if phase == .online || phase == .offline {
-                for x in [3, 7, 11, 15] { bar(CGFloat(x), 9, 2, 5.5) }
+                for x: CGFloat in [4, 8, 12, 16] {
+                    bar(CGRect(x: x, y: 10.1, width: 2, height: 5.95), radius: 0.72)
+                }
             } else {
-                for x in [4, 9, 14] { bar(CGFloat(x), 10.5, 2.3, 2.3) }
+                for x: CGFloat in [6, 11, 16] {
+                    ctx.fillEllipse(in: CGRect(x: x - 1.32, y: 11.68, width: 2.64, height: 2.64))
+                }
             }
-            bar(1.5, 15.5, 17, 2)
+            bar(CGRect(x: 2, y: 17.15, width: 18, height: 1.95), radius: 0.97)
             if phase == .offline {
-                let slash = NSBezierPath()
-                slash.move(to: NSPoint(x: 2.5, y: 2.5))
-                slash.line(to: NSPoint(x: 17.5, y: 17.5))
-                slash.lineCapStyle = .round
-                NSGraphicsContext.saveGraphicsState()
-                NSGraphicsContext.current?.compositingOperation = .clear
-                slash.lineWidth = 4
-                slash.stroke()
-                NSGraphicsContext.restoreGraphicsState()
-                slash.lineWidth = 1.7
-                slash.stroke()
+                let stroke = [CGPoint(x: 3, y: 3), CGPoint(x: 19, y: 19)]
+                ctx.setStrokeColor(NSColor.black.cgColor)
+                ctx.setLineCap(.round)
+                ctx.setBlendMode(.clear)
+                ctx.setLineWidth(4.15)
+                ctx.strokeLineSegments(between: stroke)
+                ctx.setBlendMode(.normal)
+                ctx.setLineWidth(1.8)
+                ctx.strokeLineSegments(between: stroke)
             }
             return true
         }

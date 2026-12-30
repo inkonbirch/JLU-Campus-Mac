@@ -1,13 +1,19 @@
-# JLU Campus 2 · Swift 预览版
+# JLU Campus 2 · Swift 版
 
-适用于 Apple 芯片 Mac，最低构建目标为 macOS 13。非官方社区项目。当前版本在 Linux 上交叉编译，已进行离线模拟测试，尚待 Mac 真机和吉大校园网验证。正式版仍为 [v1.2.0](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v1.2.0)。
+[下载 v2.0.0 正式版](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0) · Apple 芯片 · macOS 13 及以上
+
+本项目为非官方社区客户端。正式包在 Linux 上交叉编译。维护者已在 Mac 上试用 Swift 版并确认校园网连接正常。正式构建恢复了菜单栏图标上的镂空圆点，通过离线测试，尚未在 Mac 上复测此构建。
 
 ## 第一次打开
 
 1. 退出旧版和其他校园网认证客户端。两个版本可以同时安装，但会使用相同的 UDP 端口。
 2. 将 **JLU Campus 2** 拖到「应用程序」，从那里打开。安装包仅有本地临时签名，未经 Apple 公证。请先核实来源。
-3. 接入校园网，允许本地网络访问。点击菜单栏的门廊图标，输入校园网账号和密码。自动选择不符时，点齿轮选择登记网卡，或填入登记的 MAC 地址。
+3. 接入校园网，允许本地网络访问。点击菜单栏的门廊图标，输入校园网账号和密码。点击登录页的「网卡」可查看和复制当前地址。默认自动识别，关闭自动选择后可以从本机网卡中选择或填写自己已登记的 MAC。改动只用于客户端登录，不会修改学校绑定或系统网卡。
 4. 登录后可以看在线时长、复制 IP 或直接断开。关闭面板后仍会运行，要退出请点面板右下角的「退出」。
+
+登录页的「首次使用帮助」提供[校园网自助服务平台](https://ip.jlu.edu.cn/pay/)和[校方常见问题](https://nic.jlu.edu.cn/info/1018/1785.htm)入口。有线用户请核对实际网卡的 MAC 与学校分配的 IP 参数。更换 USB 网卡后请重新核对。请遵守学校网络使用要求。
+
+「偏好设置」左下角的「关于」包含版本号、特别鸣谢与项目链接。状态卡片采用以[吉林大学鼎新图书馆](https://news.jlu.edu.cn/info/1211/60069.htm)为原型的简化插画。
 
 ## 连接与隐私
 
@@ -26,10 +32,10 @@ bash Native/test.sh
 bash Native/build.sh
 ```
 
-产物在 `build/JLU-Campus-2.0.0-preview-arm64.dmg`。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
+产物在 `build/JLU-Campus-2.0.0-arm64.dmg`。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
 
 ## 实现与来源
 
 2026-12-30 修改。SwiftUI 与 AppKit 实现新的菜单栏面板，Swift 管理连接状态、重连计划、用户偏好与钥匙串。通过小型 C 接口复用并适配本项目 1.2 的 C++ 认证和 Objective-C++ 系统电源模块。此构建不依赖 Qt、Java 或 Rosetta。旧版代码仍保留在仓库根目录，原来的 Qt 构建脚本只适用于旧版。
 
-认证部分基于 [jsy061030 的 Mac 分支](https://github.com/jsy061030/drcom-jlu-qt-macOS)、[code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 与 [mchome/dogcom](https://github.com/mchome/dogcom)。感谢原作者与各位贡献者。沿用原项目的许可和作者声明，详见项目根目录的 NOTICE.md、LICENSE、AGPL-3.txt 及 encrypt 源码。NOTICE.md 中的 Qt 与 SingleApplication 运行库说明仅适用于 1.2。预览版源码和构建脚本随应用保存在 Contents/Resources/Source.zip。
+认证部分基于 [jsy061030 的 Mac 分支](https://github.com/jsy061030/drcom-jlu-qt-macOS)、[code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 与 [mchome/dogcom](https://github.com/mchome/dogcom)。感谢原作者与各位贡献者。沿用原项目的许可和作者声明，详见项目根目录的 NOTICE.md、LICENSE、AGPL-3.txt 及 encrypt 源码。NOTICE.md 中的 Qt 与 SingleApplication 运行库说明仅适用于 1.2。本版源码和构建脚本随应用保存在 Contents/Resources/Source.zip。

@@ -11,12 +11,12 @@
     <key>CFBundleIconFile</key><string>Campus.icns</string>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
     <key>CFBundleShortVersionString</key><string>2.0.0</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleVersion</key><string>4</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSLocalNetworkUsageDescription</key><string>连接吉林大学校园网认证服务并维持在线状态。</string>
-    <key>NSHumanReadableCopyright</key><string>JLU Campus 2 · 社区预览版 · 详见 Native/README.md</string>
+    <key>NSHumanReadableCopyright</key><string>JLU Campus 2 · 非官方社区版 · 详见 Native.md</string>
 </dict>
 </plist>

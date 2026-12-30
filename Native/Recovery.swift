@@ -37,3 +37,15 @@ func normalizedMAC(_ input: String) -> String? {
         String(decoding: bytes[$0...($0+1)], as: UTF8.self)
     }.joined(separator: ":")
 }
+
+struct Adapter: Equatable {
+    let name: String
+    let address: String
+
+    init?(_ entry: String) {
+        let parts = entry.split(separator: " ")
+        guard parts.count == 2, let mac = normalizedMAC(String(parts[1])) else { return nil }
+        name = String(parts[0])
+        address = mac
+    }
+}

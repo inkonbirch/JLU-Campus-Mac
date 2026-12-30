@@ -67,7 +67,7 @@ RESOURCES += \
 include(singleinstance/singleapplication.pri)
 DEFINES += QAPPLICATION_CLASS=QApplication
 
-VERSION = 1.0.0.6
+VERSION = 1.2.0
 
 win32:LIBS += -lwsock32
 win32:LIBS += -lcrypt32
@@ -81,3 +81,19 @@ win32:LIBS += -lcrypt32
 # v 1.0.0.5 解决不稳定的bug，自动重启客户端重新登录，新增日志功能，方便查错
 # v 1.0.0.6 更换QUdpSocket为win和linux原生接口，增强稳定性（并不知道为什么QUdpSocket要设置一个状态
 #           增加了两个checkbox可选关闭校园网之窗和隐藏登录窗口
+
+macx {
+    CONFIG -= c++11
+    CONFIG += c++17 app_bundle
+    QMAKE_APPLE_DEVICE_ARCHS = arm64
+    QMAKE_TARGET_BUNDLE_PREFIX = local.shawn
+    HEADERS += CampusKeychain.h CampusUI.h
+    LIBS += -framework Security -framework CoreFoundation
+    DEFINES += QT_NO_DEBUG_OUTPUT QT_NO_INFO_OUTPUT
+}
+macx {
+    HEADERS += MacPower.hpp TrayMark.hpp Recovery.hpp CampusRoute.hpp
+    OBJECTIVE_SOURCES += MacPower.mm
+    QMAKE_OBJECTIVE_CXXFLAGS += -fobjc-arc
+    LIBS += -framework AppKit -framework IOKit -weak_framework ServiceManagement
+}

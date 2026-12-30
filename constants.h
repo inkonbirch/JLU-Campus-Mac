@@ -1,4 +1,4 @@
-﻿#ifndef CONSTANTS_H
+#ifndef CONSTANTS_H
 #define CONSTANTS_H
 
 #include <QApplication>
@@ -56,7 +56,7 @@ enum {
 const int PORT_BIND = 61440;
 const int PORT_DEST = 61440;
 const QString SERVER_IP = "10.100.61.3";
-const QString SETTINGS_FILE_NAME = "DrCOM_JLU_Qt";
+const QString SETTINGS_FILE_NAME = "local.shawn.JLUCampus";
 const QString
 ID_ACCOUNT = "account",
 ID_PASSWORD = "password",

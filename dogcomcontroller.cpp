@@ -12,13 +12,17 @@ DogcomController::DogcomController()
 }
 
 DogcomController::~DogcomController(){
-	if(sleeper!=nullptr) delete sleeper;
-	if(dogcom!=nullptr) delete dogcom;
+	dogcom->Stop();
+    dogcom->wait();
+    delete dogcom;
+    delete sleeper;
 }
 
 void DogcomController::Login(const QString &account, const QString &password, const QString &mac_addr) {
 	qDebug() << "Filling config...";
-	dogcom->FillConfig(account, password, mac_addr);
+	dogcom->wait();
+    sleeper->reset();
+    dogcom->FillConfig(account, password, mac_addr);
 	qDebug() << "Fill config done.";
 	dogcom->start();
 }
@@ -30,7 +34,8 @@ void DogcomController::LogOut()
 
 void DogcomController::HandleDogcomOffline(int reason)
 {
-	emit HaveBeenOffline(reason);
+	dogcom->wait();
+    emit HaveBeenOffline(reason);
 }
 
 void DogcomController::HandleDogcomOnline()

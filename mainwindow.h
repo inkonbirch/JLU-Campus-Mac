@@ -1,7 +1,12 @@
-﻿#ifndef MAINWINDOW_H
+#ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
 #include <QDialog>
+#include <QTimer>
+#include <QCheckBox>
+#include <QLabel>
+#include "MacPower.hpp"
+#include "Recovery.hpp"
 #include <QSettings>
 #include <QRegularExpressionValidator>
 #include <dogcomcontroller.h>
@@ -21,6 +26,7 @@ public:
 	~MainWindow() override;
 
 	void closeEvent(QCloseEvent *) override;
+    void PresentAtLaunch();
 
 private slots:
 	void on_checkBoxAutoLogin_toggled(bool checked);
@@ -45,8 +51,33 @@ public slots:
 
 private:
 	Ui::MainWindow *ui;
+    std::unique_ptr<MacPower> power;
+    Recovery recovery;
+    QTimer retryTimer;
+    QTimer startupTimer;
+    int startupChecks=0;
+    bool startupLogin=false;
+    QAction *menuAction, *loginAction, *connectAction, *copyAction;
+    QCheckBox *loginBox;
+    void SyncLogin();
+    void ChangeLogin(bool enable);
+    void TryStartup();
+    void ApplyMenu(bool enabled);
+    QAction *wakeAction, *keepAction, *acAction, *stateAction;
+    QLabel *powerLabel;
+    QString lastRoute;
+    bool manualStop=false;
+    void SetupOptions();
+    void RefreshPower();
+    void PowerEvent(MacPower::Event event);
+    void WaitForNetwork(int ms);
+    void TryRecover();
+    void ResetOffline(const QString &status);
+    void UpdateTray(const QString &status, bool busy);
+    void CancelRecovery();
+    friend struct CampusTests;
     SingleApplication *app=nullptr;
-	const QString CUSTOM_MAC = tr("custom (format: 1A:2B:3C:4D:5E:6F case insensitive)");
+	const QString CUSTOM_MAC = QStringLiteral("手动输入");
 	const QString APP_NAME = tr("DrCOM JLU Qt version");
 
     // 用于确保调用socket的析构函数，释放资源

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>吉大校园网</string>
+	<key>CFBundleExecutable</key>
+	<string>DrCOM_JLU_Qt</string>
+	<key>CFBundleIconFile</key>
+	<string>Campus.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.shawn.JLUCampus</string>
+	<key>CFBundleName</key>
+	<string>JLU Campus</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.2.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>3</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>JLU Campus · 非官方社区版 · 详见 NOTICE.md</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>连接吉林大学校园网认证服务并维持在线状态。</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSSupportsAutomaticGraphicsSwitching</key>
+	<true/>
+</dict>
+</plist>

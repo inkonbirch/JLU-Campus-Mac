@@ -12,12 +12,13 @@
 DogCom::DogCom(InterruptibleSleeper *s)
 {
 	sleeper = s;
-	log = true;
+	log = false;
 }
 
 void DogCom::Stop()
 {
-	sleeper->Interrupt();
+	requestInterruption();
+    sleeper->Interrupt();
 }
 
 void DogCom::FillConfig(QString a, QString p, QString m)
@@ -91,7 +92,7 @@ void DogCom::run()
 	{
 		//challenge成功 开始登录
 		qDebug() << "trying to login...";
-		sleeper->Sleep(200); // 0.2 sec
+		if (!sleeper->Sleep(200) || isInterruptionRequested()) { emit ReportOffline(OFF_USER_LOGOUT); return; } // 0.2 sec
 		qDebug() << "Wait for 0.2 second done.";
 		int offLineReason;
         if ((offLineReason = dhcp_login(skt, seed, auth_information)) == -1)
@@ -102,9 +103,10 @@ void DogCom::run()
 			int first = 1;
 			while (true)
 			{
+                if (isInterruptionRequested()) { emit ReportOffline(OFF_USER_LOGOUT); return; }
                 if (!keepalive_1(skt, auth_information))
 				{
-					sleeper->Sleep(200); // 0.2 second
+					if (!sleeper->Sleep(200) || isInterruptionRequested()) { emit ReportOffline(OFF_USER_LOGOUT); return; } // 0.2 second
                     if (keepalive_2(skt, &keepalive_counter, &first))
 					{
 						continue;
@@ -434,7 +436,7 @@ int DogCom::keepalive_1(DogcomSocket &socket, unsigned char auth_information[])
 	//    print_packet("[Keepalive1 sent]",keepalive_1_packet1,42);
 	while (1)
 	{
-		if (socket.read((char *)recv_packet1) <= 0)
+		if (isInterruptionRequested() || socket.read((char *)recv_packet1) <= 0)
 		{
 			qCritical() << "Failed to recv data";
 			return 1;

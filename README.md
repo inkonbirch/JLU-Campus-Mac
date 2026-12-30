@@ -1,76 +1,33 @@
-# drcom-jlu-qt
-drcom for jlu in qt cross platform
+# JLU Campus · 吉大校园网
 
-- 需要新版本，可以自己到Actions里手动触发build workflow，十分钟后到release里找编译结果，是以时间戳为标记的。
-- build workflow产生的linux版本是基于ubuntu22.04编译的单一二进制文件，没有附带运行库，请在系统里安装qt 6.5.3+ 运行环境。
+面向 Apple 芯片 Mac 的非官方校园网客户端。保留上游的吉林大学 DrCOM 登录逻辑，日常连接、断开和查看状态都可以在菜单栏完成。与吉林大学及网络服务商无隶属或背书关系。
 
-跨平台 **win linux** [下载链接](https://github.com/code4lala/drcom-jlu-qt/releases)
-**macOS** [下载链接](https://github.com/jsy061030/drcom-jlu-qt-macOS/releases)
+**1.2.0 个人测试版** · arm64 · 最低构建目标 macOS 12。macOS 13 起支持通过应用请求注册系统登录项。当前安装包仅作本地临时签名，未公证，尚未在真实校园网和 Mac 上完成联调。
 
-# 功能对比
-| 功能                 | 官方 | 本版 | 说明                                                             |
-|----------------------|------|------|------------------------------------------------------------------|
-| 记住密码 自动登录    | √    | √    |                                                                  |
-| 密文保存密码         | √    | √    | Windows平台上采用 Windows 提供的 数据保护 API（DPAPI），保护仅当前账户能够解密数据，其他平台暂时使用简单的XOR加密 |
-|      <<<已知问题>>>    |      |       |                                          |
-| 多语言支持         | √    |      | 或许不会改进了...                                                  |
-| 被顶掉               | √    |      | 警告！巨大缺陷！本版掉线后会自动重启重新登录！所以顶不掉！待改进 |
-| 释放socket           | √    |      | 不是每次关机前都能保证释放socket，导致有时候会报端口已占用错误，待改进 |
-|      <<<优势>>>    |      |       |                                          |
-| 打开速度             | 慢   | 快   | 我也不知道为什么官版打开那么慢                                   |
-| 单实例               |      | √    | 开机自启慢的话可以直接打开不会报错说已经在运行                   |
-| 快速注销             |      | √    | 官方版是真·注销，本版是直接关闭socket，所以不需要等20s的发包周期 |
-| 托盘图标无bug          |      | √    | 不知道你们有没有碰到过官方win版托盘有俩图标的bug                 |
-| 可选不弹出校园网之窗 |      | √    |                                                                  |
-| 完全隐藏登录窗口     |      | √    |                                                                  |
-| 适配高分屏           |      | √    |                                                                  |
-| 快速重启客户端       |      | √    | 有时候重启功能不好使，点了重启当前退了没有蹦出来新的，待改进     |
-| win版不需要管理员    |      | √    |                                                                  |
-| linux版最小化到托盘  |      | √    |                                                                  |
-| linux版不需要root    |      | √    |                                                                  |
-| 不限制NAT           |      | √    | 并不支持有违校方意愿的做法，请自行承担后果                           |
+## 安装与使用
 
-# 注意事项
-- 掉线后客户端自动重启重连尝试三次。自动重启登录成功后不弹窗口只最小化到托盘。注：自动重启功能依赖于“记住我”选项的勾选，否则没有账户密码自行重启也并没有什么用
-- 连接JLU.PC登录的时候mac地址随便填就可以，或者随便选一个网卡也可以，只有有线网要求mac地址和网络中心的一致
-- macOS上，可能会面临“未认证的开发者”之类的提示，这时打开系统偏好设置，打开安全性与隐私，找到类似“仍要打开”类似的按钮按下，再次打开此app，即可运行。如果还不行，或显示“此app已损坏，你应该扔到废纸篓”，请参考[此解决办法](https://zhuanlan.zhihu.com/p/135948430)。
+1. 退出其他 DrCOM 客户端。打开 DMG，将 JLU Campus 拖入「应用程序」，从那里启动。系统可能会提示无法验证开发者，请先核对来源。
+2. 选择登记网卡，输入本人账号与密码，手动连接一次。账号和密码支持的上限分别为 36 和 16 个 ASCII 字符。
+3. 如需全自动连接，勾选「存入钥匙串」「自动登录校园网」和「登录 Mac 时启动」。登录项须由本人启用，是否注册成功以系统设置为准。系统拒绝注册时可在「登录项」手动添加应用，移除也需在同一处操作。
+4. 「仅在菜单栏运行」默认开启。关闭窗口后点菜单栏的门廊图标，即可打开窗口、复制已连接的 IP 或退出。在「启动与显示」取消勾选可恢复 Dock 图标。
 
-# 截图
-> WIN:
+| 选项 | 行为 |
+| --- | --- |
+| 自动登录校园网 | 初次升级需先手动连接以记录网卡和 IPv4 网段。启动时最多等待约一分钟，网络不匹配则停止。匹配网段不能证明网络可信。 |
+| 唤醒自动重连 | 默认开启。仅恢复睡眠前的在线会话，在原网卡和网段上最多尝试三次，手动断开后停止。 |
+| 保持在线 | 默认关闭。连接期间阻止闲置睡眠，允许锁屏、熄屏。可选仅接电时生效。合盖、主动睡眠或网络变化仍会断线。 |
+| 登录 Mac 时启动 | 默认不注册。作用于当前用户登录后的图形会话。与校园网自动登录分别控制。 |
 
-![n9c6aQ.png](https://s2.ax1x.com/2019/09/02/n9c6aQ.png)
+密码按选择保存在本机钥匙串。应用偏好可能包含账号、网卡地址及上次网络信息。升级时钥匙串可能再次请求授权。反馈问题时请遮挡个人信息。
 
-![win11.png](images/win11.png)
+## 来源与致谢
 
-> UBUNTU:
+本项目基于 [jsy061030/drcom-jlu-qt-macOS](https://github.com/jsy061030/drcom-jlu-qt-macOS) 的 [4ccf68e](https://github.com/jsy061030/drcom-jlu-qt-macOS/commit/4ccf68ef514cb3ada798134228e65863269840b9) 继续开发。感谢 jsy061030 的 macOS 适配，感谢 [code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 作者和所有贡献者搭建 Qt 客户端基础。上游注明登录部分采用了 [mchome/dogcom](https://github.com/mchome/dogcom) 的 JLU 代码。
 
-![nCtJ2Q.png](https://s2.ax1x.com/2019/09/02/nCtJ2Q.png)
+本分支主要改动为菜单栏交互、钥匙串存储、睡眠恢复、电源策略、登录项管理及 Apple 芯片专用打包。完整致谢见 [NOTICE.md](NOTICE.md)，历史说明保留在 [上游 README](docs/UPSTREAM-README.md)。
 
+## 构建与许可
 
-> MacOS:
-![mactahoe.png](images/tahoe.png)
+详见 [构建步骤](BUILD-MAC.txt) 与 [变更记录](CHANGELOG.md)。本分支仅面向 macOS。应用内也附有源码和许可文件。
 
-> Ubuntu 18不显示托盘图标的bug的解决方案：
-> [https://askubuntu.com/questions/1056226/ubuntu-budgie-18-04-lts-system-tray-icons-not-all-showing](https://askubuntu.com/questions/1056226/ubuntu-budgie-18-04-lts-system-tray-icons-not-all-showing)
-
-> MacOS不显示dock图标的解决办法：
-> 自己找个图标（images/icon.ico，可能需要转为icns格式），在右键-显示简介里替换掉
-
-# 感谢
-
-**图标作者**
-> [https://github.com/lyj3516](https://github.com/lyj3516)
-
-**jlu的drcom协议细节**
-> [https://github.com/drcoms/jlu-drcom-client/blob/master/jlu-drcom-java/jlu-drcom-protocol.md](https://github.com/drcoms/jlu-drcom-client/blob/master/jlu-drcom-java/jlu-drcom-protocol.md)
-
-**唯一实例**
-> [https://github.com/itay-grudev/SingleApplication](https://github.com/itay-grudev/SingleApplication)
-
-# 特别感谢
-**登录部分复制了jlu部分代码**
-> [https://github.com/mchome/dogcom](https://github.com/mchome/dogcom)
-
-# 许可证
-
-[GNU Affero General Public License v3.0](https://github.com/code4lala/drcom-jlu-qt/blob/master/LICENSE)
+上游 [LICENSE](LICENSE) 是 GPLv3，原 README 标注 AGPLv3，dogcom 现行许可证为 AGPLv3。保留原许可文本与版权声明。公开再分发前请确认所用代码版本的许可范围及第三方依赖的分发条件。文档中的致谢不替代授权。

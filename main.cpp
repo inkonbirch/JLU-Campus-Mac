@@ -1,4 +1,4 @@
-﻿#include "mainwindow.h"
+#include "mainwindow.h"
 #include <singleapplication.h>
 #include <QTranslator>
 #include <QDebug>
@@ -6,58 +6,11 @@
 #include <QDateTime>
 #include <QDir>
 
-static QString timePoint;
-
-//日志生成
-void LogMsgOutput(QtMsgType type,
-	const QMessageLogContext&,
-	const QString& msg)
-{
-	static QMutex mutex; //日志代码互斥锁
-
-	// 持有锁
-	mutex.lock();
-
-	// Critical Resource of Code
-	QByteArray localMsg = msg.toLocal8Bit();
-	QString log;
-
-	switch (type) {
-	case QtDebugMsg:
-		log.append(QString("Debug %1")
-			.arg(localMsg.constData()));
-		break;
-	case QtInfoMsg:
-		log.append(QString("Info: %1")
-			.arg(localMsg.constData()));
-		break;
-	case QtWarningMsg:
-		log.append(QString("Warning: %1")
-			.arg(localMsg.constData()));
-		break;
-	case QtCriticalMsg:
-		log.append(QString("Critical: %1")
-			.arg(localMsg.constData()));
-		break;
-	case QtFatalMsg:
-		log.append(QString("Fatal: %1")
-			.arg(localMsg.constData()));
-		break;
-	}
-
-	QDir dir(QApplication::applicationDirPath());
-	dir.mkdir("logs");
-	QFile file(dir.path() + QString("/logs/log%1.lgt").arg(timePoint));
-	file.open(QIODevice::WriteOnly | QIODevice::Append);
-	QTextStream out(&file);
-    out << log << Qt::endl;
-	file.close();
-
-	// 释放锁
-	mutex.unlock();
-}
-
-int main(int argc, char *argv[])
+#include <QSettings>
+#include "constants.h"
+#include <QProcess>
+#include <QVariant>
+static int runClient(int argc, char *argv[], QString &relaunch)
 {
 
 	Q_INIT_RESOURCE(DrCOM_JLU_Qt);
@@ -66,20 +19,16 @@ int main(int argc, char *argv[])
 	//release模式输出日志到文件
 	// 因为调用了QApplication::applicationDirPath()
 	// 要在QApplication实例化之后调用
-#ifndef QT_DEBUG
-	timePoint = QDateTime::currentDateTime().toString("yyyyMMddHHmmss");
-	qInstallMessageHandler(LogMsgOutput);
-#endif
+QCoreApplication::setOrganizationName("local.shawn");
+    QCoreApplication::setApplicationName("JLUCampus");
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("吉大校园网"));
 
 	SingleApplication::setQuitOnLastWindowClosed(false);
     // SingleApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 
 	qDebug() << "...main...";
 
-	QFont font = a.font();
-	font.setPointSize(10);
-	font.setFamily("Microsoft YaHei");
-	a.setFont(font);
+	// Use the current macOS font.
 
 	QTranslator translator;
     if (!translator.load(":/ts/DrCOM_zh_CN.qm")) {
@@ -93,19 +42,15 @@ int main(int argc, char *argv[])
 		w.ShowLoginWindow();
 	});
 
-    QSettings s(SETTINGS_FILE_NAME);
-    bool bHideWindow=s.value(ID_HIDE_WINDOW, false).toBool();
-	// 如果是软件自行重启的就不显示窗口
-	int restartTimes = s.value(ID_RESTART_TIMES, 0).toInt();
-	qDebug() << "main: restartTimes=" << restartTimes;
-    if(bHideWindow){
-        qDebug()<<"not show window caused by user settings";
-    } else if (restartTimes > 0) {
-        // 是自行重启不显示窗口
-        qDebug()<<"not show window caused by self restart";
-    } else {
-		qDebug() << "show caused by normal start";
-		w.show();
-	}
-	return a.exec();
+    w.PresentAtLaunch();
+    const int result = a.exec();
+    if (a.property("campusRestart").toBool()) relaunch = a.applicationFilePath();
+    return result;
+}
+
+int main(int argc, char *argv[]) {
+    QString relaunch;
+    const int status = runClient(argc, argv, relaunch);
+    if (!relaunch.isEmpty() && !QProcess::startDetached(relaunch, QStringList{})) return 1;
+    return status;
 }

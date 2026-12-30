@@ -2,7 +2,7 @@
 #define INTERRUPTIBLESLEEPER_H
 
 #include <QObject>
-#include <QMutex>
+#include <QSemaphore>
 
 /**
  * @brief The InterruptibleSleeper class
@@ -18,9 +18,10 @@ public:
 	// 睡眠成功返回 true 被中断返回 false
 	bool Sleep(int timeout);
 	void Interrupt();
+    void reset() { while (wake.tryAcquire()) {} }
 
 private:
-	QMutex m;
+	QSemaphore wake;
 };
 
 #endif // INTERRUPTIBLESLEEPER_H

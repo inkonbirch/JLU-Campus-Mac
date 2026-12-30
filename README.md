@@ -5,16 +5,16 @@
 <h1 align="center">JLU Campus</h1>
 
 <p align="center">
-  <strong>在 Mac 菜单栏里，连上吉大校园网。</strong><br>
+  <strong>菜单栏里一键连接，睡醒后自动重连。</strong><br>
   吉林大学非官方 DrCOM 客户端，专为 Apple 芯片 Mac 构建。
 </p>
 
 <p align="center">
-  <kbd>macOS 12+</kbd> &nbsp; <kbd>Apple Silicon · arm64</kbd> &nbsp; <kbd>v1.2.0 预发布版</kbd>
+  <kbd>macOS 12+</kbd> &nbsp; <kbd>Apple Silicon · arm64</kbd> &nbsp; <kbd>v1.2.0 正式版</kbd>
 </p>
 
 <p align="center">
-  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases"><strong>查看版本与下载</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases/download/v1.2.0/JLU-Campus-1.2.0-arm64.dmg"><strong>下载 v1.2.0 · Apple Silicon</strong></a> &nbsp; · &nbsp;
   <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
   <a href="#常见问题">常见问题</a> &nbsp; · &nbsp;
   <a href="./CHANGELOG.md">更新日志</a>
@@ -22,7 +22,30 @@
 
 ---
 
-关掉窗口后，点菜单栏里的小门廊，就能查看连接状态、连接或断开校园网、复制本机 IP。默认隐藏 Dock 图标，需要时可以随时恢复。
+## 为什么做这个版本
+
+最初的理由很简单，我觉得学校版客户端有点丑。登录窗口每天只看几秒，菜单栏里那个彩色图标却要看一整天。更麻烦的是，午休合上电脑，回来打开 Mac，时常得先重新登录校园网。
+
+于是我在开源客户端的 Mac 分支上，重点改了两件事。
+
+### 让它更像一款 Mac 应用
+
+我重新排了登录窗口，把账号、网卡和常用开关分组，换上以校园建筑和网络信号为元素的蓝色应用图标。菜单栏则只留一枚单色小门廊，随系统背景切换深浅，靠形状区分连接状态。
+
+<p align="center">
+  <img src="./images/menu-bar.png" width="297" alt="菜单栏图标的浅色与深色效果，从左到右为已连接、连接中、未连接"><br>
+  <sub>从左到右依次为已连接、连接中、未连接</sub>
+</p>
+
+平时不占 Dock。点一下门廊就能连接、断开或复制本机 IP，不必反复打开登录窗口。
+
+### 打开电脑，少一次手动登录
+
+睡眠前已经在线，唤醒后应用会先等网络恢复，再检查网卡和 IPv4 网段。与上次匹配时，最多尝试重连三次。**如果是你主动断开的，应用会保持离线。**
+
+如果只想在锁屏下载时保持连接，可以打开「保持在线」。它允许屏幕熄灭，同时阻止 Mac 因闲置而睡眠。合盖或主动睡眠仍可能断网，此时由唤醒重连来恢复会话。
+
+## 按使用习惯设置
 
 | 日常场景 | 怎么设置 |
 | --- | --- |
@@ -38,7 +61,7 @@
 4. 此后点击菜单栏图标即可管理连接。要重新显示 Dock 图标，在 **启动与显示** 中取消勾选「仅在菜单栏运行」。
 
 > [!NOTE]
-> v1.2.0 使用本地临时签名，未经 Apple 公证，macOS 可能提示无法验证开发者。请先核对来源和版本页的 SHA-256。当前仅完成构建检查和模拟测试，仍待真实 Mac 与吉大校园网联调。
+> v1.2.0 使用本地临时签名，未经 Apple 公证，macOS 可能提示无法验证开发者。请先核对来源和版本页的 SHA-256。本版本已由维护者完成 Mac 真机测试。
 
 ## 常见问题
 
@@ -77,6 +100,6 @@ JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-j
 
 ## 构建与许可
 
-[Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [上游 README](./docs/UPSTREAM-README.md)
+[Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [Qt 组件许可](./docs/Qt-notices.txt) · [上游 README](./docs/UPSTREAM-README.md)
 
 上游 [LICENSE](./LICENSE) 为 GPLv3，原 README 标注 AGPLv3，dogcom 当前采用 [AGPLv3](./AGPL-3.txt)。本仓库保留原始声明，相关代码的许可范围仍待确认。再次分发前，请核对所用版本及 Qt 等依赖的授权条件。

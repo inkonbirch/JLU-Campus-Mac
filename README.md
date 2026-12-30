@@ -20,6 +20,17 @@
   <a href="./CHANGELOG.md">更新日志</a>
 </p>
 
+<p align="center">
+  <a href="./images/v1.2-login.png"><img src="./images/v1.2-login.png" width="322" alt="登录窗口，显示账号、密码、网卡和启动设置"></a>
+  &nbsp;
+  <a href="./images/v1.2-online.png"><img src="./images/v1.2-online.png" width="303" alt="已连接校园网，已开启保持在线和仅接电源时"></a>
+</p>
+
+<p align="center">
+  <strong>登录校园网　·　连接成功</strong><br>
+  <sub>v1.2.0 测试环境截图 · 使用示例数据，控件外观与 macOS 略有不同。点击图片可放大。</sub>
+</p>
+
 ---
 
 ## 为什么做这个版本
@@ -44,6 +55,16 @@
 睡眠前已经在线，唤醒后应用会先等网络恢复，再检查网卡和 IPv4 网段。与上次匹配时，最多尝试重连三次。**如果是你主动断开的，应用会保持离线。**
 
 如果只想在锁屏下载时保持连接，可以打开「保持在线」。它允许屏幕熄灭，同时阻止 Mac 因闲置而睡眠。合盖或主动睡眠仍可能断网，此时由唤醒重连来恢复会话。
+
+<details>
+<summary>查看唤醒后「等待校园网」的界面</summary>
+
+<p align="center">
+  <a href="./images/v1.2-waking.png"><img src="./images/v1.2-waking.png" width="332" alt="唤醒后等待校园网恢复，窗口下方显示取消重连按钮"></a><br>
+  <sub>测试环境截图 · 等待期间，点「取消重连」即可停止本次尝试。</sub>
+</p>
+
+</details>
 
 ## 按使用习惯设置
 
@@ -90,7 +111,7 @@
 
 </details>
 
-## 来源与致谢
+## 项目来源与开源致谢
 
 JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-jlu-qt-macOS/tree/4ccf68ef514cb3ada798134228e65863269840b9)（`4ccf68e`）继续开发。感谢 **jsy061030** 的 macOS 适配，感谢 [code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 的作者和贡献者提供 Qt 客户端基础。
 
@@ -98,10 +119,23 @@ JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-j
 
 本分支主要改进菜单栏交互、钥匙串存储、登录项管理、睡眠恢复与 Apple 芯片打包。项目由社区独立维护，与吉林大学及网络服务商无隶属关系。
 
-感谢吉林大学公共卫生学院，感谢我文哥和小闹钟的陪伴与支持。
-
 ## 构建与许可
 
 [Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [Qt 组件许可](./docs/Qt-notices.txt) · [上游 README](./docs/UPSTREAM-README.md)
 
 上游 [LICENSE](./LICENSE) 为 GPLv3，原 README 标注 AGPLv3，dogcom 当前采用 [AGPLv3](./AGPL-3.txt)。本仓库保留原始声明，相关代码的许可范围仍待确认。再次分发前，请核对所用版本及 Qt 等依赖的授权条件。
+
+---
+
+<p align="center">感谢吉林大学公共卫生学院，给了我这段值得珍藏的求学时光。</p>
+
+<h2 align="center">感谢我亲爱的文哥和小闹钟</h2>
+
+<p align="center">
+  我想把你们的名字留在这里。<br>
+  也许很多年后，我早已用不上吉大的校园网了。<br>
+  可只要再打开这一页，就能一眼看见你们的名字，<br>
+  想起在吉大，那些因为有你们陪着而格外珍贵的平凡日子。
+</p>
+
+<p align="center"><strong>谢谢你们一路的陪伴与支持。有你们，真好。</strong></p>

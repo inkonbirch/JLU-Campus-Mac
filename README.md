@@ -1,33 +1,82 @@
-# JLU Campus · 吉大校园网
+<p align="center">
+  <img src="./Campus.png" width="112" height="112" alt="JLU Campus 蓝色校园图标">
+</p>
 
-面向 Apple 芯片 Mac 的非官方校园网客户端。保留上游的吉林大学 DrCOM 登录逻辑，日常连接、断开和查看状态都可以在菜单栏完成。与吉林大学及网络服务商无隶属或背书关系。
+<h1 align="center">JLU Campus</h1>
 
-**1.2.0 个人测试版** · arm64 · 最低构建目标 macOS 12。macOS 13 起支持通过应用请求注册系统登录项。当前安装包仅作本地临时签名，未公证，尚未在真实校园网和 Mac 上完成联调。
+<p align="center">
+  <strong>在 Mac 菜单栏里，连上吉大校园网。</strong><br>
+  吉林大学非官方 DrCOM 客户端，专为 Apple 芯片 Mac 构建。
+</p>
 
-## 安装与使用
+<p align="center">
+  <kbd>macOS 12+</kbd> &nbsp; <kbd>Apple Silicon · arm64</kbd> &nbsp; <kbd>v1.2.0 预发布版</kbd>
+</p>
 
-1. 退出其他 DrCOM 客户端。打开 DMG，将 JLU Campus 拖入「应用程序」，从那里启动。系统可能会提示无法验证开发者，请先核对来源。
-2. 选择登记网卡，输入本人账号与密码，手动连接一次。账号和密码支持的上限分别为 36 和 16 个 ASCII 字符。
-3. 如需全自动连接，勾选「存入钥匙串」「自动登录校园网」和「登录 Mac 时启动」。登录项须由本人启用，是否注册成功以系统设置为准。系统拒绝注册时可在「登录项」手动添加应用，移除也需在同一处操作。
-4. 「仅在菜单栏运行」默认开启。关闭窗口后点菜单栏的门廊图标，即可打开窗口、复制已连接的 IP 或退出。在「启动与显示」取消勾选可恢复 Dock 图标。
+<p align="center">
+  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases"><strong>查看版本与下载</strong></a> &nbsp; · &nbsp;
+  <a href="#快速开始">快速开始</a> &nbsp; · &nbsp;
+  <a href="#常见问题">常见问题</a> &nbsp; · &nbsp;
+  <a href="./CHANGELOG.md">更新日志</a>
+</p>
 
-| 选项 | 行为 |
+---
+
+关掉窗口后，点菜单栏里的小门廊，就能查看连接状态、连接或断开校园网、复制本机 IP。默认隐藏 Dock 图标，需要时可以随时恢复。
+
+| 日常场景 | 怎么设置 |
 | --- | --- |
-| 自动登录校园网 | 初次升级需先手动连接以记录网卡和 IPv4 网段。启动时最多等待约一分钟，网络不匹配则停止。匹配网段不能证明网络可信。 |
-| 唤醒自动重连 | 默认开启。仅恢复睡眠前的在线会话，在原网卡和网段上最多尝试三次，手动断开后停止。 |
-| 保持在线 | 默认关闭。连接期间阻止闲置睡眠，允许锁屏、熄屏。可选仅接电时生效。合盖、主动睡眠或网络变化仍会断线。 |
-| 登录 Mac 时启动 | 默认不注册。作用于当前用户登录后的图形会话。与校园网自动登录分别控制。 |
+| 登录 Mac 后就想上网 | 打开「登录 Mac 时启动」和「自动登录校园网」，并将密码存入钥匙串。两项自动化可以分开使用。 |
+| 午休后打开电脑 | 「唤醒自动重连」默认开启。睡前已连接时，应用会在原网卡和网段上尝试恢复，最多三次。 |
+| 锁屏后还要继续下载 | 打开「保持在线」，阻止 Mac 因闲置而睡眠。用电池时想省电，可勾选「仅接电源时」。 |
 
-密码按选择保存在本机钥匙串。应用偏好可能包含账号、网卡地址及上次网络信息。升级时钥匙串可能再次请求授权。反馈问题时请遮挡个人信息。
+## 快速开始
+
+1. 在 [Releases](https://github.com/shawnmark325/JLU-Campus-Mac/releases) 的 **Assets** 中下载以 `arm64.dmg` 结尾的安装包。当前版本仅支持 Apple 芯片 Mac，无需 Rosetta。
+2. 退出其他 DrCOM 客户端，打开磁盘映像，将 **JLU Campus** 拖到「应用程序」，再从那里启动。
+3. 连上校园网络，选择登记的网卡，输入账号和密码，点 **连接校园网**。初次使用或从旧版升级后，请先手动成功连接一次。
+4. 此后点击菜单栏图标即可管理连接。要重新显示 Dock 图标，在 **启动与显示** 中取消勾选「仅在菜单栏运行」。
+
+> [!NOTE]
+> v1.2.0 使用本地临时签名，未经 Apple 公证，macOS 可能提示无法验证开发者。请先核对来源和版本页的 SHA-256。当前仅完成构建检查和模拟测试，仍待真实 Mac 与吉大校园网联调。
+
+## 常见问题
+
+<details>
+<summary><strong>打开了自启动，为什么没有自动联网？</strong></summary>
+
+「登录 Mac 时启动」只负责打开应用。还需勾选「自动登录校园网」和「存入钥匙串」。macOS 13 起可在应用里申请注册登录项。若系统要求批准或注册失败，请在系统的「登录项」中检查或手动添加。
+
+应用启动时会等待约一分钟，检查网卡和 IPv4 网段是否与上次连接成功时一致。如果换了宿舍、网卡或网络，请在确认网络可信后手动连接。网段匹配本身无法验证网络身份。
+
+</details>
+
+<details>
+<summary><strong>锁屏、合盖和睡眠有什么区别？</strong></summary>
+
+「保持在线」默认关闭。开启后，连接期间仍允许锁屏和熄屏，但会阻止因闲置而进入系统睡眠。合盖、主动睡眠或网络变化仍可能导致断线。手动断开连接后，唤醒时不会主动重连。
+
+</details>
+
+<details>
+<summary><strong>账号和密码保存在哪里？</strong></summary>
+
+勾选「存入钥匙串」后，密码保存在本机 macOS 钥匙串中。升级后系统可能再次请求授权。本地偏好设置可能包含账号、网卡地址和上次连接的网段。分享截图前，请遮挡账号、IP 和 MAC 地址。
+
+当前版本支持最长 36 个 ASCII 字符的账号和 16 个 ASCII 字符的密码。
+
+</details>
 
 ## 来源与致谢
 
-本项目基于 [jsy061030/drcom-jlu-qt-macOS](https://github.com/jsy061030/drcom-jlu-qt-macOS) 的 [4ccf68e](https://github.com/jsy061030/drcom-jlu-qt-macOS/commit/4ccf68ef514cb3ada798134228e65863269840b9) 继续开发。感谢 jsy061030 的 macOS 适配，感谢 [code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 作者和所有贡献者搭建 Qt 客户端基础。上游注明登录部分采用了 [mchome/dogcom](https://github.com/mchome/dogcom) 的 JLU 代码。
+JLU Campus 从 [jsy061030 的 macOS 分支](https://github.com/jsy061030/drcom-jlu-qt-macOS/tree/4ccf68ef514cb3ada798134228e65863269840b9)（`4ccf68e`）继续开发。感谢 **jsy061030** 的 macOS 适配，感谢 [code4lala/drcom-jlu-qt](https://github.com/code4lala/drcom-jlu-qt) 的作者和贡献者提供 Qt 客户端基础。
 
-本分支主要改动为菜单栏交互、钥匙串存储、睡眠恢复、电源策略、登录项管理及 Apple 芯片专用打包。完整致谢见 [NOTICE.md](NOTICE.md)，历史说明保留在 [上游 README](docs/UPSTREAM-README.md)。
+上游注明登录部分采用了 [mchome/dogcom](https://github.com/mchome/dogcom) 的 JLU 实现。也感谢 [drcoms](https://github.com/drcoms/jlu-drcom-client) 的协议资料、[Itay Grudev](https://github.com/itay-grudev/SingleApplication) 的单实例组件和 [lyj3516](https://github.com/lyj3516) 的上游图标。
+
+本分支主要改进菜单栏交互、钥匙串存储、登录项管理、睡眠恢复与 Apple 芯片打包。项目由社区独立维护，与吉林大学及网络服务商无隶属关系。
 
 ## 构建与许可
 
-详见 [构建步骤](BUILD-MAC.txt) 与 [变更记录](CHANGELOG.md)。本分支仅面向 macOS。应用内也附有源码和许可文件。
+[Mac 构建指南](./BUILD-MAC.txt) · [打包脚本](./package-mac.sh) · [第三方声明](./NOTICE.md) · [上游 README](./docs/UPSTREAM-README.md)
 
-上游 [LICENSE](LICENSE) 是 GPLv3，原 README 标注 AGPLv3，dogcom 现行许可证为 AGPLv3。保留原许可文本与版权声明。公开再分发前请确认所用代码版本的许可范围及第三方依赖的分发条件。文档中的致谢不替代授权。
+上游 [LICENSE](./LICENSE) 为 GPLv3，原 README 标注 AGPLv3，dogcom 当前采用 [AGPLv3](./AGPL-3.txt)。本仓库保留原始声明，相关代码的许可范围仍待确认。再次分发前，请核对所用版本及 Qt 等依赖的授权条件。

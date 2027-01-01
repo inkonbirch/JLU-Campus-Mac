@@ -31,6 +31,8 @@ struct Check {
         let window = NSWindow(contentRect: NSRect(x: screen.midX - 40, y: screen.maxY - 45, width: 80, height: 30),
                               styleMask: [.borderless], backing: .buffered, defer: false)
         window.orderFrontRegardless()
+        powerStart(nil) { _, _ in }
+        defer { powerEnd() }
         let model = Connection()
         model.account = "test"
         model.ip = "192.0.2.1"
@@ -51,6 +53,7 @@ struct Check {
                 return
             }
             let initial = panel.frame
+            let message = model.notice
             let origin = Measurement.origin
             let version = old ? "before" : "after"
             print(version, scenario, "home", initial, "title", origin)
@@ -63,7 +66,11 @@ struct Check {
                 for _ in 0..<12 {
                     tick(0.019)
                     samples += 1
-                    if initial != panel.frame || Measurement.origin != origin { movement = true }
+                    if initial != panel.frame || Measurement.origin != origin {
+                        if !movement { print("first change", version, scenario, target, panel.frame, Measurement.origin) }
+                        movement = true
+                    }
+                    if message != model.notice { print("unexpected notice change"); exit(2) }
                 }
                 let expected = entering ? "偏好设置" : "吉大校园网"
                 if !popover.isShown || Measurement.last != expected {
@@ -78,15 +85,18 @@ struct Check {
             popover.close()
             tick(0.3)
         }
-        for phase in [Phase.offline, .online] {
-            model.phase = phase
-            exercise(PreviousPanel(model: model), old: true, rounds: 1, scenario: phase.rawValue)
-            exercise(Panel(model: model), old: false, rounds: 5, scenario: phase.rawValue)
+        let args = CommandLine.arguments
+        let previous = args.contains("old")
+        model.phase = args.contains("online") ? .online : .offline
+        if args.contains("notice") {
             model.notice = "测试提示。请查看当前网络设置，确认有线网络或 Wi-Fi 连接正常后再重试。"
-            exercise(Panel(model: model), old: false, rounds: 2, scenario: phase.rawValue + " + notice")
-            model.notice = ""
         }
-        print("previous issue reproduced", oldShift, "failures", failures)
-        if !oldShift || failures != 0 { exit(1) }
+        let scenario = args.dropFirst().joined(separator: "-")
+        if previous {
+            exercise(PreviousPanel(model: model), old: true, rounds: 1, scenario: scenario)
+        } else {
+            exercise(Panel(model: model), old: false, rounds: 5, scenario: scenario)
+        }
+        if (previous && !oldShift) || failures != 0 { exit(1) }
     }
 }

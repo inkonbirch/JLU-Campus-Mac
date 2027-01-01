@@ -11,13 +11,13 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 12
     env:
-      SOURCE: 852cdc6a452a7bcdf80edaf3e0d78ed82d80cefc
+      SOURCE: 25b15338cef5816c23268cf1690b77ba49b69ce3
       PACKAGE: JLU-Campus-2.0.3-arm64.dmg
       ART: 7551cbaf53d066e5392f6eca2909901ec6de22e21e9808598e75e1c2f2e0abac
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: 852cdc6a452a7bcdf80edaf3e0d78ed82d80cefc
+          ref: 25b15338cef5816c23268cf1690b77ba49b69ce3
           persist-credentials: false
       - name: Build, test and verify package
         shell: bash
@@ -25,6 +25,14 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE"
           echo "$ART  Native/Dingxin.jpg" | shasum -a 256 -c -
+          if [[ $(xcrun --sdk macosx --show-sdk-version | cut -d. -f1) -lt 26 ]]; then
+            for x in /Applications/Xcode_26*.app; do
+              if [[ -d "$x" ]]; then export DEVELOPER_DIR="$x/Contents/Developer"; fi
+            done
+          fi
+          sdk=$(xcrun --sdk macosx --show-sdk-version)
+          echo "macOS SDK $sdk"
+          test "${sdk%%.*}" -ge 26
           bash Native/test.sh
           bash Native/build.sh
           cp "build/$PACKAGE" .
@@ -45,6 +53,8 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "2.0.3"
           lipo "$app/Contents/MacOS/JLUCampus" -verify_arch arm64
+          xcrun vtool -show-build "$app/Contents/MacOS/JLUCampus"
+          unzip -p "$app/Contents/Resources/Source.zip" Native/Panel.swift | cmp Native/Panel.swift -
           cmp Native/Dingxin.jpg "$app/Contents/Resources/Dingxin.jpg"
           unzip -p "$app/Contents/Resources/Source.zip" Native/Dingxin.jpg | cmp Native/Dingxin.jpg -
           echo 'Verified arm64, Info.plist, signature, installed image and source'

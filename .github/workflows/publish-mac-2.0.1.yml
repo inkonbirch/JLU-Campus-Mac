@@ -1,0 +1,75 @@
+name: Mac v2.0.1
+on:
+  push:
+    branches: ['release/mac-2.0.1']
+    paths: ['.github/workflows/publish-mac-2.0.1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'inkonbirch/JLU-Campus-Mac' && github.ref == 'refs/heads/release/mac-2.0.1'
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      SOURCE: 8314f0ed85e757f281ba221d2053c03761ab5387
+      PACKAGE: JLU-Campus-2.0.1-arm64.dmg
+      ART: 7551cbaf53d066e5392f6eca2909901ec6de22e21e9808598e75e1c2f2e0abac
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8314f0ed85e757f281ba221d2053c03761ab5387
+          persist-credentials: false
+      - name: Build, test and verify package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          echo "$ART  Native/Dingxin.jpg" | shasum -a 256 -c -
+          bash Native/test.sh
+          bash Native/build.sh
+          cp "build/$PACKAGE" .
+          mnt="$RUNNER_TEMP/campus-mount"
+          mkdir -p "$mnt"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mnt" "$PACKAGE"
+          trap 'hdiutil detach "$mnt"' EXIT
+          app="$mnt/JLU Campus 2.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "2.0.1"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/JLUCampus"
+          cmp Native/Dingxin.jpg "$app/Contents/Resources/Dingxin.jpg"
+          unzip -p "$app/Contents/Resources/Source.zip" Native/Dingxin.jpg | cmp Native/Dingxin.jpg -
+          echo 'Verified arm64, Info.plist, signature, installed image and source'
+          shasum -a 256 "$PACKAGE" | tee package.sha256
+      - name: Wait for verified source on default branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: inkonbirch/JLU-Campus-Mac
+        run: |
+          set -euo pipefail
+          for n in {1..60}; do
+            current="$(gh api "repos/$GH_REPO/commits/master" --jq .sha)"
+            if [[ "$current" == "$SOURCE" ]]; then exit 0; fi
+            test "$current" = "f9bfdcdc26eaebc9b19d24e3d89f77db0eff04c1"
+            sleep 8
+          done
+          exit 1
+      - name: Publish stable v2.0.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: inkonbirch/JLU-Campus-Mac
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq .visibility)" = public
+          test "$(gh api "repos/$GH_REPO/tags" --jq 'map(select(.name=="v2.0.1")) | length')" = 0
+          gh release create v2.0.1 "$PACKAGE" --target "$SOURCE" --latest --title 'JLU Campus v2.0.1 · Swift 原生菜单栏版' --notes '换了个新气象🌚 新年快乐！2027 年的祝福，我已收到。'
+          gh api "repos/$GH_REPO/releases/latest" --jq '[.tag_name,.draft,.prerelease,.html_url,.assets[0].name,.assets[0].digest]'
+      - name: Verify public download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir verify-download
+          cd verify-download
+          curl --retry 4 --retry-all-errors -fsSL "https://github.com/inkonbirch/JLU-Campus-Mac/releases/download/v2.0.1/$PACKAGE" -o "$PACKAGE"
+          shasum -a 256 -c ../package.sha256

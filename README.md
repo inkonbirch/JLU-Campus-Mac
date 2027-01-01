@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <kbd>v2.0.0</kbd>　<kbd>macOS 13+</kbd>　<kbd>Apple Silicon</kbd>　<kbd>SwiftUI</kbd>
+  <kbd>v2.0.1</kbd>　<kbd>macOS 13+</kbd>　<kbd>Apple Silicon</kbd>　<kbd>SwiftUI</kbd>
 </p>
 
 <p align="center">
-  <a href="https://github.com/shawnmark325/JLU-Campus-Mac/releases/download/v2.0.0/JLU-Campus-2.0.0-arm64.dmg"><strong>下载 Mac 安装包 · 3.7 MB</strong></a>　·　<a href="#快速开始">快速开始</a>　·　<a href="./CHANGELOG.md">更新日志</a>　·　<a href="./Native/README.md">构建指南</a>
+  <a href="https://github.com/inkonbirch/JLU-Campus-Mac/releases/download/v2.0.1/JLU-Campus-2.0.1-arm64.dmg"><strong>下载 Mac 安装包</strong></a>　·　<a href="#快速开始">快速开始</a>　·　<a href="./CHANGELOG.md">更新日志</a>　·　<a href="./Native/README.md">构建指南</a>
 </p>
 
 <p align="center">
@@ -37,13 +37,13 @@
 
 ## 快速开始
 
-1. 退出旧版和其他校园网认证客户端。打开 [v2.0.0 安装包](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0)，将 **JLU Campus 2** 拖入「应用程序」并从那里打开。
+1. 退出旧版和其他校园网认证客户端。打开 [v2.0.1 安装包](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.1)，将 **JLU Campus 2** 拖入「应用程序」并从那里打开。
 2. 接入校园网，按系统提示允许访问本地网络。点菜单栏的门廊，输入吉大邮箱用户名（不含 @ 及后缀）和密码，点「连接校园网」。
 3. 默认自动识别网卡。如需核对地址，在未连接时点「网卡」。新用户可点「首次使用帮助」，查看开户、变更 MAC 和报修入口。
 
 **从 1.2 升级**　新版使用独立的设置和钥匙串条目，首次需要重新登录。建议先关闭旧版的登录自启。仍在使用 macOS 12 的 Apple 芯片用户可以下载 [v1.2.0](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v1.2.0)。
 
-**安装提示**　应用使用本地临时签名，未经 Apple 公证。macOS 可能提示无法验证开发者，请先核对下载来源和 [发布页中的 SHA-256](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0)。
+**安装提示**　应用使用本地临时签名，未经 Apple 公证。macOS 可能提示无法验证开发者，请先核对下载来源和 [发布页中的 SHA-256](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.1)。
 
 ## 按使用习惯设置
 

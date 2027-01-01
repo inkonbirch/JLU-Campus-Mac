@@ -26,7 +26,7 @@ zip -q "$resources/Source.zip" Native/*.{swift,h,sh,plist,md,jpg} Native/Core/*.
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 ln -s /Applications "$tmp/disk/Applications"
-out="build/JLU-Campus-2.0.0-arm64.dmg"
+out="build/JLU-Campus-2.0.1-arm64.dmg"
 hdiutil create -ov -format UDZO -volname "JLU Campus 2" -srcfolder "$tmp/disk" "$out"
 hdiutil verify "$out"
 echo "$out"

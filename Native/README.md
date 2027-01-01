@@ -1,6 +1,6 @@
 # JLU Campus 2 · Swift 版
 
-[下载 v2.0.0 正式版](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v2.0.0) · Apple 芯片 · macOS 13 及以上
+[下载 v2.0.1 正式版](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.1) · Apple 芯片 · macOS 13 及以上
 
 本项目为非官方社区客户端。正式包在 Linux 上交叉编译。维护者已在 Mac 上试用 Swift 版并确认校园网连接正常。正式构建恢复了菜单栏图标上的镂空圆点，通过离线测试，尚未在 Mac 上复测此构建。
 
@@ -32,7 +32,7 @@ bash Native/test.sh
 bash Native/build.sh
 ```
 
-产物在 `build/JLU-Campus-2.0.0-arm64.dmg`。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
+产物在 `build/JLU-Campus-2.0.1-arm64.dmg`。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
 
 ## 实现与来源
 

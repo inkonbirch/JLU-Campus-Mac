@@ -18,6 +18,8 @@ for old in (True,False):
     target='Text(page.rawValue).font(.system(size: 15, weight: .semibold))'
     assert src.count(target)==1
     src=src.replace(target,target+'.background(Measurement(title: page.rawValue))')
+    src=src.replace('Banner(model: model)', 'Banner(model: model).onAppear { Measurement.content = "吉大校园网" }')
+    src=src.replace('option("sunrise", "唤醒后自动重连", $model.reconnect)', 'option("sunrise", "唤醒后自动重连", $model.reconnect).onAppear { Measurement.content = "偏好设置" }')
     hook='.onReceive(NotificationCenter.default.publisher(for: NSPopover.didCloseNotification))'
     assert src.count(hook)==1
     path.write_text(src.replace(hook,''' .onReceive(NotificationCenter.default.publisher(for: Notification.Name("PanelTest.navigate"))) { event in

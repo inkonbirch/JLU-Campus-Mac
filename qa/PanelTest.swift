@@ -6,13 +6,14 @@ private let route = Notification.Name("PanelTest.navigate")
 struct Measurement: View {
     let title: String
     static var last = ""
+    static var content = ""
     static var origin = CGPoint.zero
     var body: some View {
         GeometryReader { geo in
             Color.clear
                 .onAppear { update(geo.frame(in: .global).origin) }
                 .onChange(of: geo.frame(in: .global).origin) { update($0) }
-                .onChange(of: title) { _ in update(geo.frame(in: .global).origin) }
+                .onChange(of: title) { newTitle in Self.last = newTitle; Self.origin = geo.frame(in: .global).origin }
         }
     }
     func update(_ point: CGPoint) {
@@ -73,11 +74,11 @@ struct Check {
                     if message != model.notice { print("unexpected notice change"); exit(2) }
                 }
                 let expected = entering ? "偏好设置" : "吉大校园网"
-                if !popover.isShown || Measurement.last != expected {
-                    print("FAIL: navigation", target, Measurement.last)
+                if !popover.isShown || Measurement.last != expected || Measurement.content != expected {
+                    print("FAIL: navigation", target, Measurement.last, Measurement.content)
                     failures += 1
                 }
-                if i < 2 { print(version, scenario, target, panel.frame, "title", Measurement.origin) }
+                if i < 2 { print(version, scenario, target, Measurement.last, Measurement.content, panel.frame, "title", Measurement.origin) }
             }
             print(version, scenario, "transitions", rounds * 2, "samples", samples, "movement", movement)
             if old { oldShift = oldShift || movement }

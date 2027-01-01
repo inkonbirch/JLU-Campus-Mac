@@ -8,7 +8,7 @@ permissions:
 jobs:
   release:
     if: github.repository == 'inkonbirch/JLU-Campus-Mac' && github.ref == 'refs/heads/release/mac-2.0.1'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 12
     env:
       SOURCE: 8314f0ed85e757f281ba221d2053c03761ab5387

@@ -46,6 +46,7 @@ xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -target "$target" \
     -framework Security -framework AppKit -framework SwiftUI -o "$tmp/PanelTest"
 cp Native/Dingxin.jpg "$tmp/"
 mkdir -p panels
+xcrun vtool -show-build "$tmp/PanelTest"
 failed=0
 for mode in offline online; do
   "$tmp/PanelTest" old "$mode" || failed=1

@@ -1,0 +1,92 @@
+import SwiftUI
+import AppKit
+
+private let route = Notification.Name("PanelTest.navigate")
+
+struct Measurement: View {
+    let title: String
+    static var last = ""
+    static var origin = CGPoint.zero
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear
+                .onAppear { update(geo.frame(in: .global).origin) }
+                .onChange(of: geo.frame(in: .global).origin) { update($0) }
+                .onChange(of: title) { _ in update(geo.frame(in: .global).origin) }
+        }
+    }
+    func update(_ point: CGPoint) {
+        Self.origin = point
+        Self.last = title
+    }
+}
+
+@main
+struct Check {
+    @MainActor static func main() {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.accessory)
+        NSApp.finishLaunching()
+        let screen = NSScreen.main!.visibleFrame
+        let window = NSWindow(contentRect: NSRect(x: screen.midX - 40, y: screen.maxY - 45, width: 80, height: 30),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.orderFrontRegardless()
+        let model = Connection()
+        model.account = "test"
+        model.ip = "192.0.2.1"
+        var failures = 0
+        var oldShift = false
+        func tick(_ n: Double) { RunLoop.current.run(until: Date(timeIntervalSinceNow: n)) }
+        @MainActor func exercise<V: View>(_ view: V, old: Bool, rounds: Int, scenario: String) {
+            let host = NSHostingController(rootView: view)
+            host.sizingOptions = [.preferredContentSize, .intrinsicContentSize]
+            let popover = NSPopover()
+            popover.contentViewController = host
+            let anchor = window.contentView!
+            popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
+            tick(0.4)
+            guard popover.isShown, let panel = host.view.window, Measurement.last == "吉大校园网" else {
+                print("FAIL: no visible popover or title", Measurement.last)
+                failures += 1
+                return
+            }
+            let initial = panel.frame
+            let origin = Measurement.origin
+            let version = old ? "before" : "after"
+            print(version, scenario, "home", initial, "title", origin)
+            var movement = false
+            var samples = 0
+            for i in 0..<(rounds * 2) {
+                let entering = i % 2 == 0
+                let target = entering ? "settings" : (i % 4 == 1 ? "back" : "done")
+                NotificationCenter.default.post(name: route, object: target)
+                for _ in 0..<12 {
+                    tick(0.019)
+                    samples += 1
+                    if initial != panel.frame || Measurement.origin != origin { movement = true }
+                }
+                let expected = entering ? "偏好设置" : "吉大校园网"
+                if !popover.isShown || Measurement.last != expected {
+                    print("FAIL: navigation", target, Measurement.last)
+                    failures += 1
+                }
+                if i < 2 { print(version, scenario, target, panel.frame, "title", Measurement.origin) }
+            }
+            print(version, scenario, "transitions", rounds * 2, "samples", samples, "movement", movement)
+            if old { oldShift = oldShift || movement }
+            else if movement { failures += 1 }
+            popover.close()
+            tick(0.3)
+        }
+        for phase in [Phase.offline, .online] {
+            model.phase = phase
+            exercise(PreviousPanel(model: model), old: true, rounds: 1, scenario: phase.rawValue)
+            exercise(Panel(model: model), old: false, rounds: 5, scenario: phase.rawValue)
+            model.notice = "测试提示。请查看当前网络设置，确认有线网络或 Wi-Fi 连接正常后再重试。"
+            exercise(Panel(model: model), old: false, rounds: 2, scenario: phase.rawValue + " + notice")
+            model.notice = ""
+        }
+        print("previous issue reproduced", oldShift, "failures", failures)
+        if !oldShift || failures != 0 { exit(1) }
+    }
+}

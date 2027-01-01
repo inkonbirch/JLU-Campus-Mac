@@ -27,7 +27,9 @@ struct Check {
     @MainActor static func main() {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.accessory)
+        NSApp.appearance = NSAppearance(named: CommandLine.arguments.contains("dark") ? .darkAqua : .aqua)
         NSApp.finishLaunching()
+        if let icon = NSImage(contentsOfFile: "Campus.icns") { NSApp.applicationIconImage = icon }
         let screen = NSScreen.main!.visibleFrame
         let window = NSWindow(contentRect: NSRect(x: screen.midX - 40, y: screen.maxY - 45, width: 80, height: 30),
                               styleMask: [.borderless], backing: .buffered, defer: false)
@@ -58,6 +60,14 @@ struct Check {
             let origin = Measurement.origin
             let version = old ? "before" : "after"
             print(version, scenario, "home", initial, "title", origin)
+            func capture(_ page: String) {
+                guard !old, scenario.contains("online"), !scenario.contains("notice") else { return }
+                let task = Process()
+                task.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                task.arguments = ["-x", "-o", "-l", String(panel.windowNumber), "panels/\(scenario)-\(page).png"]
+                if (try? task.run()) != nil { task.waitUntilExit() }
+            }
+            capture("home")
             var movement = false
             var samples = 0
             for i in 0..<(rounds * 2) {
@@ -78,6 +88,7 @@ struct Check {
                     print("FAIL: navigation", target, Measurement.last, Measurement.content)
                     failures += 1
                 }
+                if i == 0 { capture("settings") }
                 if i < 2 { print(version, scenario, target, Measurement.last, Measurement.content, panel.frame, "title", Measurement.origin) }
             }
             print(version, scenario, "transitions", rounds * 2, "samples", samples, "movement", movement)

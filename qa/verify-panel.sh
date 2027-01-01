@@ -14,7 +14,7 @@ for old in (True,False):
     path=out/('PreviousPanel.swift' if old else 'Panel.swift')
     src=path.read_text() if old else Path('Native/Panel.swift').read_text()
     if old:
-        src=src[:src.index('extension View')] + src[src.index('struct Panel: View'):].replace('struct Panel: View','struct PreviousPanel: View')
+        src=src.replace('card()', 'previousCard()').replace('struct Panel: View','struct PreviousPanel: View')
     target='Text(page.rawValue).font(.system(size: 15, weight: .semibold))'
     assert src.count(target)==1
     src=src.replace(target,target+'.background(Measurement(title: page.rawValue))')
@@ -45,10 +45,13 @@ xcrun --sdk macosx swiftc -swift-version 5 -parse-as-library -target "$target" \
     -lc++ -framework IOKit -framework ServiceManagement -framework SystemConfiguration \
     -framework Security -framework AppKit -framework SwiftUI -o "$tmp/PanelTest"
 cp Native/Dingxin.jpg "$tmp/"
+mkdir -p panels
 failed=0
 for mode in offline online; do
   "$tmp/PanelTest" old "$mode" || failed=1
   "$tmp/PanelTest" new "$mode" || failed=1
   "$tmp/PanelTest" new "$mode" notice || failed=1
+  "$tmp/PanelTest" new "$mode" dark || failed=1
+  "$tmp/PanelTest" new "$mode" dark notice || failed=1
 done
 exit "$failed"

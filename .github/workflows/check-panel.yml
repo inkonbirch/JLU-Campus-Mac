@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   layout:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -16,3 +16,10 @@ jobs:
           persist-credentials: false
       - name: Measure SwiftUI panel navigation against v2.0.2
         run: bash qa/verify-panel.sh
+      - name: Save test popovers if available
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: panel-check
+          path: panels/*.png
+          if-no-files-found: warn
+          retention-days: 2

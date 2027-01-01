@@ -3,12 +3,32 @@ import AppKit
 
 private let accent = Color(red: 0.12, green: 0.40, blue: 0.88)
 
+// NSPopover supplies the system material. Keep just one layer of blur.
+private struct CardSurface: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.displayScale) private var scale
+
+    private var fill: Color {
+        if reduceTransparency { return Color(nsColor: .textBackgroundColor) }
+        if contrast == .increased { return Color(nsColor: .controlBackgroundColor).opacity(0.65) }
+        return scheme == .dark ? Color.white.opacity(0.075) : Color(nsColor: .controlBackgroundColor).opacity(0.24)
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
+        let strong = contrast == .increased
+        shape.fill(fill)
+            .overlay(shape.strokeBorder(Color(nsColor: .separatorColor).opacity(strong ? 1 : 0.5),
+                                        lineWidth: strong ? 1 : 1 / max(1, scale)))
+            .allowsHitTesting(false)
+    }
+}
+
 extension View {
     func card() -> some View {
-        self.padding(.horizontal, 13)
-            .background(Color(nsColor: .textBackgroundColor).opacity(0.74),
-                        in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color.primary.opacity(0.07)))
+        self.padding(.horizontal, 13).background(CardSurface())
     }
 }
 

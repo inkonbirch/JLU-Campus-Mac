@@ -1,0 +1,54 @@
+name: Publish verified Mac 2.0.3
+on:
+  push:
+    branches: ['fix/mac-settings-2.0.3']
+    paths: ['.github/workflows/publish-verified-mac-203.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'inkonbirch/JLU-Campus-Mac' && github.repository_id == '1518131722' && github.ref == 'refs/heads/fix/mac-settings-2.0.3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the approved build and publish the exact DMG
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: inkonbirch/JLU-Campus-Mac
+          TARGET: 930fc8b9cd53d36271526935fbd6d3a4adddcdf6
+          FILE: JLU-Campus-2.0.3-arm64.dmg
+          HASH: 1884c2ee631422f75af536a926fa3066410ef789f91922ec81df2c94b31cdfd6
+          ARTIFACT: '18376184561'
+        run: |
+          set -euo pipefail
+          repo="repos/$GH_REPO"
+          test "$(gh api "$repo/commits/master" --jq .sha)" = "$TARGET"
+          gh api "$repo/actions/artifacts/$ARTIFACT" > artifact.json
+          jq -e '.workflow_run.id == 53079925422 and .workflow_run.head_sha == "258bd8fc197fa1255432829c12456a2f8005a1f8" and .expired == false' artifact.json
+          gh api "$repo/actions/artifacts/$ARTIFACT/zip" > build.zip
+          echo '0a0a26a876b80c80360f7592c899ac0db1874caddd68e7ff4c97f4fc0627f4de  build.zip' | sha256sum -c -
+          unzip -p build.zip "$FILE" > "$FILE"
+          echo "$HASH  $FILE" | sha256sum -c -
+          test "$(wc -c < "$FILE")" = "4457244"
+          test "$(gh api "$repo/git/matching-refs/tags/v2.0.3" --jq 'map(select(.ref == "refs/tags/v2.0.3")) | length')" = 0
+          test "$(gh api "$repo/releases" --jq 'map(select(.tag_name == "v2.0.3")) | length')" = 0
+          cat > notes.md <<'NOTES'
+          这次把菜单栏面板的背景调得更通透，也修好了点齿轮时那一下抖动。
+          
+          - 在 macOS 26 上，浅色和深色面板都能透出桌面的颜色。开启「降低透明度」后，卡片会换成实色。
+          - 打开偏好设置、点返回或完成时，标题和弹窗保持在原位。
+          
+          **安装**　适用于 Apple 芯片 Mac，需 macOS 13 或更高版本。退出旧版，将 **JLU Campus** 拖入「应用程序」并替换原应用。安装包采用本地临时签名，未经 Apple 公证。
+          
+          **SHA-256**　`1884c2ee631422f75af536a926fa3066410ef789f91922ec81df2c94b31cdfd6`
+          NOTES
+          gh release create v2.0.3 "$FILE" --draft --target "$TARGET" --title 'JLU Campus v2.0.3' --notes-file notes.md
+          gh api "$repo/releases" --jq '.[] | select(.tag_name=="v2.0.3" and .draft==true)' > draft.json
+          jq -e --arg t "$TARGET" --arg f "$FILE" --arg h "sha256:$HASH" '.draft and .target_commitish == $t and (.assets|length)==1 and .assets[0].name==$f and .assets[0].digest==$h' draft.json
+          test "$(gh api "$repo/commits/master" --jq .sha)" = "$TARGET"
+          id=$(jq -er '.id' draft.json)
+          gh api --method PATCH "$repo/releases/$id" -F draft=false -F prerelease=false -f make_latest=true --jq .html_url
+          gh api "$repo/releases/latest" | jq -e --arg h "sha256:$HASH" '.tag_name=="v2.0.3" and .draft==false and .prerelease==false and .assets[0].digest==$h'
+          test "$(gh api "$repo/git/ref/tags/v2.0.3" --jq .object.sha)" = "$TARGET"

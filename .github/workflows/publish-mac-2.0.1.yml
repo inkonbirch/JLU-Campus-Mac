@@ -35,7 +35,7 @@ jobs:
           app="$mnt/JLU Campus 2.app"
           codesign --verify --deep --strict --verbose=2 "$app"
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "2.0.1"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/JLUCampus"
+          lipo "$app/Contents/MacOS/JLUCampus" -verify_arch arm64
           cmp Native/Dingxin.jpg "$app/Contents/Resources/Dingxin.jpg"
           unzip -p "$app/Contents/Resources/Source.zip" Native/Dingxin.jpg | cmp Native/Dingxin.jpg -
           echo 'Verified arm64, Info.plist, signature, installed image and source'

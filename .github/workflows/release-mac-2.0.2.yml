@@ -1,0 +1,52 @@
+name: Publish Mac v2.0.2
+on:
+  push:
+    branches: ['release/mac-2.0.2']
+    paths: ['.github/workflows/release-mac-2.0.2.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'inkonbirch/JLU-Campus-Mac' && github.ref == 'refs/heads/release/mac-2.0.2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      GH_REPO: inkonbirch/JLU-Campus-Mac
+      SOURCE: b9147bb6ca5eb7e776c788385331dd3112d8ffde
+      PACKAGE: JLU-Campus-2.0.2-arm64.dmg
+      DIGEST: 3945804e24e89353a249419b1e62f603598c8177efb5bcedbfc0fa856945ab44
+    steps:
+      - name: Verify the tested DMG from the pinned build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/actions/runs/53077413214" --jq .head_sha)" = '2484ac420ca93ec0b460746362faa181b27d1343'
+          gh run download 53077413214 --name JLU-Campus-2.0.2-arm64
+          echo "$DIGEST  $PACKAGE" | sha256sum -c -
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = v2.0.1
+      - name: Check Mac master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for n in {1..45}; do
+            current="$(gh api "repos/$GH_REPO/commits/master" --jq .sha)"
+            if [[ "$current" = "$SOURCE" ]]; then exit 0; fi
+            test "$current" = "9c0d51d11bbdc24fbbf83dcc5806059a9d26fcf0"
+            sleep 5
+          done
+          exit 1
+      - name: Publish Mac v2.0.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/tags" --jq 'map(select(.name=="v2.0.2")) | length')" = 0
+          gh release create v2.0.2 "$PACKAGE" --target "$SOURCE" --latest --title 'JLU Campus v2.0.2' --notes '应用名称统一为 JLU Campus，今后升级也不再附加数字。'
+      - name: Check public download
+        run: |
+          set -euo pipefail
+          curl --retry 4 --retry-all-errors -fsSL "https://github.com/$GH_REPO/releases/download/v2.0.2/$PACKAGE" -o public.dmg
+          echo "$DIGEST  public.dmg" | sha256sum -c -

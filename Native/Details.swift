@@ -152,7 +152,7 @@ struct AboutPanel: View {
         VStack(spacing: 0) {
             ResourceLink("GitHub 项目主页", "https://github.com/shawnmark325/JLU-Campus-Mac")
             Divider()
-            ResourceLink("开源许可与致谢", "https://github.com/inkonbirch/JLU-Campus-Mac/tree/v2.0.1/Native#%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%9D%A5%E6%BA%90")
+            ResourceLink("开源许可与致谢", "https://github.com/inkonbirch/JLU-Campus-Mac/tree/v2.0.2/Native#%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%9D%A5%E6%BA%90")
         }.card()
         Text("吉林大学校园网非官方客户端").font(.caption).foregroundStyle(.secondary)
     }

@@ -4,7 +4,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-app="$tmp/disk/JLU Campus 2.app"
+# Only the archive and About screen carry a version. Keep the installed path stable.
+readonly product='JLU Campus'
+for field in CFBundleName CFBundleDisplayName; do
+    if [[ "$(plutil -extract "$field" raw Native/Info.plist)" != "$product" ]]; then
+        echo "Expected $field to be $product" >&2
+        exit 1
+    fi
+done
+version="$(plutil -extract CFBundleShortVersionString raw Native/Info.plist)"
+app="$tmp/disk/$product.app"
 resources="$app/Contents/Resources"
 mkdir -p "$resources" "$app/Contents/MacOS" build
 target=arm64-apple-macosx13.0
@@ -26,7 +35,7 @@ zip -q "$resources/Source.zip" Native/*.{swift,h,sh,plist,md,jpg} Native/Core/*.
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 ln -s /Applications "$tmp/disk/Applications"
-out="build/JLU-Campus-2.0.1-arm64.dmg"
-hdiutil create -ov -format UDZO -volname "JLU Campus 2" -srcfolder "$tmp/disk" "$out"
+out="build/JLU-Campus-$version-arm64.dmg"
+hdiutil create -ov -format UDZO -volname "$product" -srcfolder "$tmp/disk" "$out"
 hdiutil verify "$out"
 echo "$out"

@@ -1,8 +1,8 @@
 # JLU Campus · Swift 版
 
-[下载 v2.0.2 正式版](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.2) · Apple 芯片 · macOS 13 及以上
+[下载 v2.0.3 正式版](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.3) · Apple 芯片 · macOS 13 及以上
 
-本项目为非官方社区客户端。正式包在 macOS 上构建。维护者已在 Mac 上试用 Swift 版并确认校园网连接正常。正式构建恢复了菜单栏图标上的镂空圆点，通过离线测试，尚未在 Mac 上复测此构建。
+本项目为非官方社区客户端。正式包在 macOS 上构建。维护者已在 Mac 上试用 Swift 版并确认校园网连接正常。v2.0.3 已在 macOS 26 的浅色和深色模式下测试主页与偏好设置的切换。测试使用模拟连接状态，未连接实际校园网。
 
 ## 第一次打开
 
@@ -32,7 +32,7 @@ bash Native/test.sh
 bash Native/build.sh
 ```
 
-产物在 `build/JLU-Campus-2.0.2-arm64.dmg`。应用包名固定为 `JLU Campus.app`，磁盘卷名和应用显示名固定为 `JLU Campus`。升级时只调整版本字段，构建脚本会检查名称并自动生成带版本号的 DMG 文件名。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
+产物在 `build/JLU-Campus-2.0.3-arm64.dmg`。应用包名固定为 `JLU Campus.app`，磁盘卷名和应用显示名固定为 `JLU Campus`。升级时只调整版本字段，构建脚本会检查名称并自动生成带版本号的 DMG 文件名。测试使用内存中的模拟服务，覆盖认证、心跳、取消、拒绝登录、网络匹配和重试上限，无需真实凭据。安装后仍需验证睡眠唤醒、切换电源、系统登录项、钥匙串及深浅色显示。
 
 ## 实现与来源
 

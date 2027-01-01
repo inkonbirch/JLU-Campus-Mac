@@ -10,16 +10,25 @@
 </p>
 
 <p align="center">
-  <kbd>v2.0.2</kbd>　<kbd>macOS 13+</kbd>　<kbd>Apple Silicon</kbd>　<kbd>SwiftUI</kbd>
+  <kbd>v2.0.3</kbd>　<kbd>macOS 13+</kbd>　<kbd>Apple Silicon</kbd>　<kbd>SwiftUI</kbd>
 </p>
 
 <p align="center">
-  <a href="https://github.com/inkonbirch/JLU-Campus-Mac/releases/download/v2.0.2/JLU-Campus-2.0.2-arm64.dmg"><strong>下载 Mac 安装包</strong></a>　·　<a href="#快速开始">快速开始</a>　·　<a href="./CHANGELOG.md">更新日志</a>　·　<a href="./Native/README.md">构建指南</a>
+  <a href="https://github.com/inkonbirch/JLU-Campus-Mac/releases/download/v2.0.3/JLU-Campus-2.0.3-arm64.dmg"><strong>下载 Mac 安装包</strong></a>　·　<a href="#快速开始">快速开始</a>　·　<a href="./CHANGELOG.md">更新日志</a>　·　<a href="./Native/README.md">构建指南</a>
 </p>
 
 <p align="center">
-  <a href="./images/v2-panels.jpg"><img src="./images/v2-panels.jpg" width="960" alt="从左至右为登录面板、在线状态与偏好设置。蓝绿色状态卡片上绘有吉林大学鼎新图书馆。"></a><br>
-  <sub>登录　·　已连接　·　偏好设置<br>v2.0.0 界面演示截图，使用示例数据。实际字体和控件随 macOS 版本略有不同。</sub>
+  <strong>已连接与偏好设置</strong><br>
+  <sub>在 macOS 26 上，菜单栏面板会透出桌面的色彩。点齿轮再返回，标题和窗口都留在原位。</sub>
+</p>
+
+| 浅色模式 | 深色模式 |
+| :---: | :---: |
+| <a href="./images/v2.0.3/home.png"><img src="./images/v2.0.3/home.png" width="380" alt="浅色模式下的已连接面板"></a> | <a href="./images/v2.0.3/dark-home.png"><img src="./images/v2.0.3/dark-home.png" width="380" alt="深色模式下的已连接面板"></a> |
+| <a href="./images/v2.0.3/settings.png"><img src="./images/v2.0.3/settings.png" width="380" alt="浅色模式下的偏好设置"></a> | <a href="./images/v2.0.3/dark-settings.png"><img src="./images/v2.0.3/dark-settings.png" width="380" alt="深色模式下的偏好设置"></a> |
+
+<p align="center">
+  <sub>v2.0.3 · macOS 26 测试环境截图，使用示例账号和 IP。背景效果随壁纸、系统版本和透明度设置变化。</sub>
 </p>
 
 ## 一次改版，从每天都要点的那个图标开始
@@ -33,17 +42,17 @@
   <sub>已连接　·　连接中　·　未连接</sub>
 </p>
 
-新版沿用了原有的 C++ 认证核心，去掉了 Qt 运行库。安装包从 1.2 版的约 16 MB 缩小到约 3.7 MB，无需 Rosetta。
+新版沿用了原有的 C++ 认证核心，去掉了 Qt 运行库。安装包从 1.2 版的约 16 MB 缩小到约 4.5 MB，无需 Rosetta。
 
 ## 快速开始
 
-1. 退出旧版和其他校园网认证客户端。如果旧版应用名末尾带有数字，请先将旧版移出「应用程序」。打开 [v2.0.2 安装包](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.2)，将 **JLU Campus** 拖入「应用程序」并从那里打开。
+1. 退出旧版和其他校园网认证客户端。如果旧版应用名末尾带有数字，请先将旧版移出「应用程序」。打开 [v2.0.3 安装包](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.3)，将 **JLU Campus** 拖入「应用程序」并从那里打开。
 2. 接入校园网，按系统提示允许访问本地网络。点菜单栏的门廊，输入吉大邮箱用户名（不含 @ 及后缀）和密码，点「连接校园网」。
 3. 默认自动识别网卡。如需核对地址，在未连接时点「网卡」。新用户可点「首次使用帮助」，查看开户、变更 MAC 和报修入口。
 
 **从 1.2 升级**　新版使用独立的设置和钥匙串条目，首次需要重新登录。建议先关闭旧版的登录自启。仍在使用 macOS 12 的 Apple 芯片用户可以下载 [v1.2.0](https://github.com/shawnmark325/JLU-Campus-Mac/releases/tag/v1.2.0)。
 
-**安装提示**　应用使用本地临时签名，未经 Apple 公证。macOS 可能提示无法验证开发者，请先核对下载来源和 [发布页中的 SHA-256](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.2)。
+**安装提示**　应用使用本地临时签名，未经 Apple 公证。macOS 可能提示无法验证开发者，请先核对下载来源和 [发布页中的 SHA-256](https://github.com/inkonbirch/JLU-Campus-Mac/releases/tag/v2.0.3)。
 
 ## 按使用习惯设置
 

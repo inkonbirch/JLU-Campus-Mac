@@ -1,0 +1,61 @@
+name: Mac v2.0.2
+on:
+  push:
+    branches: ['release/mac-2.0.2']
+    paths: ['.github/workflows/package-mac-2.0.2.yml']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'inkonbirch/JLU-Campus-Mac' && github.ref == 'refs/heads/release/mac-2.0.2'
+    runs-on: macos-15-intel
+    timeout-minutes: 12
+    env:
+      SOURCE: b9147bb6ca5eb7e776c788385331dd3112d8ffde
+      PACKAGE: JLU-Campus-2.0.2-arm64.dmg
+      ART: 7551cbaf53d066e5392f6eca2909901ec6de22e21e9808598e75e1c2f2e0abac
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: b9147bb6ca5eb7e776c788385331dd3112d8ffde
+          persist-credentials: false
+      - name: Build, test and verify package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          echo "$ART  Native/Dingxin.jpg" | shasum -a 256 -c -
+          bash Native/test.sh
+          bash Native/build.sh
+          cp "build/$PACKAGE" .
+          mnt="$RUNNER_TEMP/campus-mount"
+          mkdir -p "$mnt"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mnt" "$PACKAGE"
+          trap 'hdiutil detach "$mnt"' EXIT
+          app="$mnt/JLU Campus.app"
+          test -d "$app"
+          test "$(find "$mnt" -maxdepth 1 -name '*.app' | wc -l | tr -d ' ')" = 1
+          test "$(diskutil info -plist "$mnt" | plutil -extract VolumeName raw -)" = 'JLU Campus'
+          plist="$app/Contents/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = 'local.shawn.JLUCampus.Native'
+          for key in CFBundleName CFBundleDisplayName; do
+            test "$(plutil -extract "$key" raw "$plist")" = 'JLU Campus'
+          done
+          echo 'PASS: JLU Campus.app, both name keys, stable bundle identifier and disk name'
+          codesign --verify --deep --strict --verbose=2 "$app"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "2.0.2"
+          lipo "$app/Contents/MacOS/JLUCampus" -verify_arch arm64
+          cmp Native/Dingxin.jpg "$app/Contents/Resources/Dingxin.jpg"
+          unzip -p "$app/Contents/Resources/Source.zip" Native/Dingxin.jpg | cmp Native/Dingxin.jpg -
+          echo 'Verified arm64, Info.plist, signature, installed image and source'
+          shasum -a 256 "$PACKAGE" | tee package.sha256
+      - name: Save verified disk image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: JLU-Campus-2.0.2-arm64
+          path: |
+            JLU-Campus-2.0.2-arm64.dmg
+            package.sha256
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

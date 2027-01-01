@@ -25,20 +25,19 @@ struct Panel: View {
     @State private var previous = Page.home
     @State private var visible = false
     @State private var copied = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 15) {
             HStack(spacing: 8) {
                 if page != .home {
-                    Button { go(previous) } label: { Image(systemName: "chevron.left").frame(width: 24, height: 24) }
+                    Button { go(previous) } label: { Image(systemName: "chevron.left").frame(width: 28, height: 28).contentShape(Rectangle()) }
                         .help("返回").accessibilityLabel("返回")
                 } else {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 28, height: 28)
                 }
                 Text(page.rawValue).font(.system(size: 15, weight: .semibold))
-                Spacer()
+                    .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 if page != .home {
                     if page != .adapter {
                         Button("完成") { go(.home) }.foregroundStyle(.tint)
@@ -51,8 +50,7 @@ struct Panel: View {
                 }
             }.buttonStyle(.plain).frame(height: 28)
             switch page {
-            case .home: home
-            case .settings: preferences
+            case .home, .settings: primaryPage
             case .about: AboutPanel()
             case .adapter: AdapterPanel(model: model) { go(previous) }
             case .help: HelpPanel()
@@ -95,13 +93,35 @@ struct Panel: View {
         }
     }
 
+    // Keep the popover's preferred size independent of navigation. Only the
+    // active view is mounted, so hidden password fields never receive focus.
+    private var primaryPage: some View {
+        ViewThatFits(in: .vertical) {
+            primaryContent.fixedSize(horizontal: false, vertical: true)
+            ScrollView(.vertical) { primaryContent }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: model.phase == .online ? 320 : 384, alignment: .top)
+        .transition(.identity)
+    }
+
+    private var primaryContent: some View {
+        VStack(spacing: page == .settings ? (model.phase == .online ? 10 : 18) : 15) {
+            if page == .home { home } else { preferences }
+        }
+    }
+
     private func go(_ target: Page) {
-        visible = false
-        model.refresh()
-        if target == .adapter || target == .about || target == .help {
-            previous = page
-        } else { previous = .home }
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { page = target }
+        // The popover already refreshes when shown. Re-scan only when opening
+        // the adapter picker, not during each settings round trip.
+        if target == .adapter { model.refresh() }
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            visible = false
+            previous = (target == .adapter || target == .about || target == .help) ? page : .home
+            page = target
+        }
     }
 
     @ViewBuilder private var home: some View {
@@ -202,7 +222,7 @@ struct Panel: View {
             Text(name)
             Spacer()
             Toggle(name, isOn: binding).labelsHidden().toggleStyle(.switch).controlSize(.small)
-        }.frame(height: 37)
+        }.frame(height: 36)
     }
 
     @ViewBuilder private var preferences: some View {

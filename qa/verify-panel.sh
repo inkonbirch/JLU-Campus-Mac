@@ -4,6 +4,8 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 target="$(uname -m)-apple-macosx13.0"
+# Only the disposable CI user, never the app or an installed user's preferences.
+defaults write com.apple.universalaccess reduceTransparency -bool false || true
 git show b9147bb6ca5eb7e776c788385331dd3112d8ffde:Native/Panel.swift > "$tmp/PreviousPanel.swift"
 # Attach identical non-sizing probes to both SwiftUI views in disposable copies.
 python3 - "$tmp" <<'PY'
@@ -15,6 +17,11 @@ for old in (True,False):
     src=path.read_text() if old else Path('Native/Panel.swift').read_text()
     if old:
         src=src.replace('card()', 'previousCard()').replace('struct Panel: View','struct PreviousPanel: View')
+    else:
+        # On virtual displays AppKit may still force Reduce Transparency.
+        # Exercise the default card fill independently of the host fallback.
+        src=src.replace('if reduceTransparency { return Color(nsColor: .textBackgroundColor) }',
+            'if reduceTransparency && !CommandLine.arguments.contains("standard") { return Color(nsColor: .textBackgroundColor) }')
     target='Text(page.rawValue).font(.system(size: 15, weight: .semibold))'
     assert src.count(target)==1
     src=src.replace(target,target+'.background(Measurement(title: page.rawValue))')
@@ -50,9 +57,9 @@ xcrun vtool -show-build "$tmp/PanelTest"
 failed=0
 for mode in offline online; do
   "$tmp/PanelTest" old "$mode" || failed=1
-  "$tmp/PanelTest" new "$mode" || failed=1
-  "$tmp/PanelTest" new "$mode" notice || failed=1
-  "$tmp/PanelTest" new "$mode" dark || failed=1
-  "$tmp/PanelTest" new "$mode" dark notice || failed=1
+  "$tmp/PanelTest" new "$mode" standard || failed=1
+  "$tmp/PanelTest" new "$mode" standard notice || failed=1
+  "$tmp/PanelTest" new "$mode" standard dark || failed=1
+  "$tmp/PanelTest" new "$mode" standard dark notice || failed=1
 done
 exit "$failed"
